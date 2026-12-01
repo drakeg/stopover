@@ -125,7 +125,7 @@ the drive-time server is down. Opens in Google or Apple Maps, split into parts i
   Others only see first name, rig, place, when and an optional note — never live location, last name or email.
 - **Friends**: friend invite links (single-use, 7 days) plus everyone on a shared list with you.
 - **Messages**: you can message someone whose check-in you can see, a friend, or someone who messaged you.
-  Live via Supabase Realtime, unread badge on the Meet up tab, block and report in every conversation.
+  Live via Supabase Realtime, unread badge on the Meet up tab, foreground message alert with an inbox shortcut and dismissal, block and report in every conversation.
   Brakes: 60 messages/hour and 20 new conversations/day per person.
 - **Meet up tab**: messages, your check-ins, friends' plans (here now / coming up), friends and invites.
 - DB: `checkins`, `friendships`, `friend_invites`, `blocks`, `messages`, `reports`; others' check-ins only via
