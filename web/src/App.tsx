@@ -46,6 +46,7 @@ export default function App() {
   const [reviewsKey, setReviewsKey] = useState(0)
   const [chat, setChat] = useState<{ other_id: string; first_name: string; checkin_id?: string | null } | null>(null)
   const [unread, setUnread] = useState(0)
+  const [messageAlert, setMessageAlert] = useState(false)
   const [meetKey, setMeetKey] = useState(0)
   const [friendInvite, setFriendInvite] = useState<string | null>(() => captureFriendInviteFromUrl())
   const [presence, setPresence] = useState<Record<string, PresenceCount>>({})
@@ -65,6 +66,7 @@ export default function App() {
       setSession(s)
       if (event === 'PASSWORD_RECOVERY') setRecovering(true)
       if (event === 'SIGNED_OUT') {
+        setUnread(0); setMessageAlert(false); setChat(null); setMeetKey(0)
         setPlaces([]); setTrips([]); setProfile(null); setShowAccount(false); setLists([]); setActiveId(null); setMembers([])
       }
     })
@@ -141,7 +143,7 @@ export default function App() {
     const ch = supabase
       .channel('inbox')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient_id=eq.${session.user.id}` }, () => {
-        loadUnread(); setMeetKey((k) => k + 1)
+        loadUnread(); setMeetKey((k) => k + 1); setMessageAlert(true)
       })
       .subscribe()
     const t = setInterval(loadUnread, 60000)
@@ -350,7 +352,7 @@ export default function App() {
       <nav className="tabs">
         <button className={tab === 'places' && !showAccount ? 'on' : ''} onClick={() => { setTab('places'); setShowAccount(false); setRouting(null) }}>My places</button>
         <button className={tab === 'trip' && !showAccount ? 'on' : ''} onClick={() => { setTab('trip'); setShowAccount(false) }}>Plan a trip</button>
-        <button className={tab === 'meet' && !showAccount ? 'on' : ''} onClick={() => { setTab('meet'); setShowAccount(false); setChat(null); setMeetKey((k) => k + 1) }}>
+        <button className={tab === 'meet' && !showAccount ? 'on' : ''} onClick={() => { setTab('meet'); setShowAccount(false); setChat(null); setMessageAlert(false); setMeetKey((k) => k + 1) }}>
           Meet up{unread > 0 && <span className="badge" aria-label={`${unread} unread`}>{unread}</span>}
         </button>
       </nav>
@@ -361,6 +363,15 @@ export default function App() {
             Your account is suspended{status.suspended_reason ? ` (${status.suspended_reason})` : ''}. You can still use your lists
             and plan trips, but you can’t post reviews, check in or send messages.
           </p>
+        )}
+        {messageAlert && unread > 0 && (tab !== 'meet' || showAccount) && (
+          <section className="card stack" aria-label="Message notification">
+            <p role="status">You have unread messages.</p>
+            <div className="row">
+              <button className="btn primary" onClick={() => { setShowAccount(false); setChat(null); setTab('meet'); setMessageAlert(false); setMeetKey((k) => k + 1) }}>Open messages</button>
+              <button className="btn" onClick={() => setMessageAlert(false)}>Dismiss</button>
+            </div>
+          </section>
         )}
         {toast && <p className="ok banner-ok" onClick={() => setToast(null)}>{toast}</p>}
         {err && <p className="error banner" onClick={() => setErr(null)}>{err}</p>}

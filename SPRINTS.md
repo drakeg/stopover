@@ -57,7 +57,9 @@ Security/dependency PRs reviewed and merged, privacy policy and terms pages, mod
 - [ ] Payment via a hosted checkout link (no billing code) — **blocked: needs the owner's Stripe account + price**
 **Acceptance:** A real business can be claimed, approved, edited and featured end-to-end; travelers can always tell featured results from organic ones; no traveler data beyond counts is exposed to businesses.
 
-### Sprint 11 — Notifications
+### Sprint 11 — Notifications — in progress
+- [ ] Foreground message alert with inbox shortcut and dismissal (implementation in PR; CI pending).
+- [ ] Email and web-push delivery with per-user preferences.
 Email (and web push for installed apps) for new messages, friend plans, review replies, and new reports for admins; per-user notification settings.
 
 ### Sprint 12 — Launch readiness
