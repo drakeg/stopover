@@ -9,13 +9,14 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 ## Unreleased
 
 - **Notifications:** 🔔 inbox in the header — a business replied to your review, your listing was verified or not, and (admins) new business claims and reports. Live updates; tap to jump to Account or Moderation. Unread-message alert banner (#41).
+- **Alerts:** turn on device notifications (web push) under Account — new messages (sender's first name only), replies to your reviews, listing updates, and admin claims/reports, even when Stopover is closed.
 - **Dependencies:** Capacitor 9, Vite 8.4, Vitest 5.1 and others (#45).
 
 - **Notifications:** foreground unread-message alert with a direct inbox shortcut and dismissal. Email and background push are not yet available.
 
 - **Business listings:** owners claim a place, Stopover verifies it, and verified businesses show a ✓ badge, RV facts (rig length, big-rig parking, hookups, pets), an offer and contact details. Owners get a counts-only dashboard and can publicly reply to reviews of their place. Featured businesses appear, labelled Sponsored, along travelers' planned routes.
 
-**Migrations:** `20261120150000_businesses.sql` (applied to production Nov 20 2026; RLS tests in `supabase/tests/businesses_rls.sql`), `20261120180000_review_replies.sql` (applied Nov 20 2026; tests in `supabase/tests/review_replies_rls.sql`), `20261202080000_notifications.sql` (applied Dec 2 2026; tests in `supabase/tests/notifications_rls.sql`).
+**Migrations:** `20261120150000_businesses.sql` (applied to production Nov 20 2026; RLS tests in `supabase/tests/businesses_rls.sql`), `20261120180000_review_replies.sql` (applied Nov 20 2026; tests in `supabase/tests/review_replies_rls.sql`), `20261202080000_notifications.sql` (applied Dec 2 2026; tests in `supabase/tests/notifications_rls.sql`), `20261202090000_web_push.sql` (applied Dec 2 2026; tests in `supabase/tests/web_push_rls.sql`; needs Vault secrets `push_vapid_private`, `push_hook_secret`). Edge Function `push` deployed.
 
 ## v0.9.0 — Beta (Nov 20 2026)
 

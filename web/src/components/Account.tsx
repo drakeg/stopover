@@ -8,6 +8,7 @@ import { PrivacyCard } from './PrivacyCard'
 import { LegalLinks } from './Legal'
 import { Moderation } from './Moderation'
 import { MyBusinessCard } from './Business'
+import { PushCard } from './Notifications'
 import type { List } from '../lib/lists'
 
 type Msg = { kind: 'ok' | 'error'; text: string } | null
@@ -35,6 +36,7 @@ export function Account({ user, profile, places, lists, activeListId, onSwitchLi
           <button className="btn" onClick={() => setModerating(true)}>Open moderation</button>
         </section>
       )}
+      <PushCard />
       <MyBusinessCard />
       <PrivacyCard profile={profile} onProfile={onProfile} />
       <ListsCard userId={user.id} lists={lists} activeId={activeListId} onSwitch={onSwitchList} onChanged={onListsChanged} />
