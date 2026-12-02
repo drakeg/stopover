@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { disablePush, enablePush, pushState, type PushState } from '../lib/push'
 import { ago, markRead, myNotifications, notificationTarget, unreadCount, type AppNotification } from '../lib/notifications'
 
 /** Bell in the header: live count of unread notifications and a panel listing them. */
@@ -64,5 +65,35 @@ export function NotificationBell({ userId, onOpen }: { userId: string; onOpen: (
         </div>
       )}
     </div>
+  )
+}
+
+const PUSH_TEXT: Record<PushState, string> = {
+  on: 'On for this device. You’ll get an alert for new messages, replies to your reviews and listing updates, even when Stopover is closed.',
+  off: 'Get an alert on this device for new messages, replies to your reviews and listing updates, even when Stopover is closed.',
+  blocked: 'Notifications are blocked for this site. Allow them in your browser’s site settings, then come back here.',
+  'needs-install': 'On iPhone and iPad, add Stopover to your Home Screen first (Share → Add to Home Screen), then open it from there to turn alerts on.',
+  unsupported: 'This browser can’t show alerts from websites. Try Chrome, Edge, Firefox or Safari (macOS, or iOS from the Home Screen).',
+}
+
+/** Account card: turn web-push alerts on or off for this device. */
+export function PushCard() {
+  const [state, setState] = useState<PushState | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => { pushState().then(setState).catch(() => setState('unsupported')) }, [])
+  if (!state) return null
+  async function toggle(on: boolean) {
+    setBusy(true); setErr(null)
+    try { setState(await (on ? enablePush() : disablePush())) } catch (e) { setErr(e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
+  }
+  return (
+    <section className="card stack">
+      <h2>Alerts on this device</h2>
+      <p className="muted small">{PUSH_TEXT[state]}</p>
+      {err && <p className="error">{err}</p>}
+      {state === 'off' && <button className="btn primary" disabled={busy} onClick={() => toggle(true)}>{busy ? 'Turning on…' : 'Turn on alerts'}</button>}
+      {state === 'on' && <button className="btn" disabled={busy} onClick={() => toggle(false)}>Turn off for this device</button>}
+    </section>
   )
 }

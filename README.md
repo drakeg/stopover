@@ -139,7 +139,15 @@ The 🔔 in the header is an in-app inbox, kept live with Supabase Realtime. Row
 - your business claim was verified or not approved;
 - for admins: a new business claim or a new report.
 
-Tapping one marks it read and opens Account or Moderation. Read notifications are cleaned up after 90 days. Email and web push will deliver the same rows (Sprint 11).
+Tapping one marks it read and opens Account or Moderation. Read notifications are cleaned up after 90 days.
+
+**Alerts (web push).** Account → *Alerts on this device* subscribes the browser (on iPhone/iPad, only once Stopover is added to the Home Screen). How a push travels:
+
+1. Triggers on `notifications` and `messages` call `private.push`.
+2. `private.push` posts through `pg_net` to the `push` Edge Function (`supabase/functions/push`), authenticated with a shared secret.
+3. The function sends standard Web Push to each device the user registered, and removes any that have expired.
+
+Message alerts carry the sender's first name only, never the text. The VAPID private key and the shared hook secret live in Supabase Vault as `push_vapid_private` and `push_hook_secret`. They're created once with `vault.create_secret`, never committed. The public key is in `web/src/lib/push.ts` and the function. Email delivery is still to do; it needs an email provider.
 
 ## Business listings
 
@@ -203,7 +211,7 @@ doesn't answer. If it's ever paused anyway: Supabase dashboard → the project �
 4. **Moderation.** Built in: Report on reviews and conversations; admins (rows in `public.admins`, editable only in the
    Supabase dashboard/SQL) get Account → Moderation to dismiss reports, hide reviews and suspend accounts. Suspended
    accounts keep their lists but can't post reviews, check in or message, and their reviews/check-ins disappear for
-   others. Admins also get new reports and business claims in the 🔔 inbox; push/email delivery is still to do.
+   others. Admins also get new reports and business claims in the 🔔 inbox and as device alerts; email delivery is still to do.
 5. **Privacy policy and terms.** Needed for the app stores and good practice; the app stores locations people save.
 6. **Map services.** Move off the free OpenStreetMap search/routing/Overpass servers (see Map services above).
    Overpass asks that public apps run their own instance or use a paid places API (Google Places Nearby, Mapbox, Foursquare).

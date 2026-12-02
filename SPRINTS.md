@@ -60,7 +60,8 @@ Security/dependency PRs reviewed and merged, privacy policy and terms pages, mod
 ### Sprint 11 — Notifications — in progress
 - [x] Foreground message alert with inbox shortcut and dismissal (#41)
 - [x] In-app notification inbox (🔔): business replied to your review, listing verified/rejected; for admins new claims and reports — live via Realtime (#46)
-- [ ] Email and web-push delivery of the same notifications, with per-user preferences — **needs an email provider decision** (web push can go first: free, no signup)
+- [x] Web push alerts per device (messages, review replies, listing updates, admin claims/reports) via Vault + pg_net + `push` Edge Function (#47)
+- [ ] Email delivery with per-user preferences — **needs an email provider (e.g. Resend/Postmark)**
 Email (and web push for installed apps) for new messages, friend plans, review replies, and new reports for admins; per-user notification settings.
 
 ### Sprint 12 — Launch readiness
