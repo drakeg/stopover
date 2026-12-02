@@ -58,8 +58,9 @@ Security/dependency PRs reviewed and merged, privacy policy and terms pages, mod
 **Acceptance:** A real business can be claimed, approved, edited and featured end-to-end; travelers can always tell featured results from organic ones; no traveler data beyond counts is exposed to businesses.
 
 ### Sprint 11 — Notifications — in progress
-- [ ] Foreground message alert with inbox shortcut and dismissal (implementation in PR; CI pending).
-- [ ] Email and web-push delivery with per-user preferences.
+- [x] Foreground message alert with inbox shortcut and dismissal (#41)
+- [x] In-app notification inbox (🔔): business replied to your review, listing verified/rejected; for admins new claims and reports — live via Realtime (#46)
+- [ ] Email and web-push delivery of the same notifications, with per-user preferences — **needs an email provider decision** (web push can go first: free, no signup)
 Email (and web push for installed apps) for new messages, friend plans, review replies, and new reports for admins; per-user notification settings.
 
 ### Sprint 12 — Launch readiness

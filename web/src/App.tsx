@@ -1,3 +1,4 @@
+import { NotificationBell } from './components/Notifications'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { DEFAULT_PROFILE, loadProfile, saveProfile, supabase, type NewPlace, type Place, type PlacePatch, type Profile, type Trip } from './lib/supabase'
@@ -32,6 +33,7 @@ export default function App() {
   const [err, setErr] = useState<string | null>(null)
   const [recovering, setRecovering] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
+  const [accountView, setAccountView] = useState<{ moderation: boolean; key: number }>({ moderation: false, key: 0 })
   const [profile, setProfile] = useState<Profile | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [editFromAccount, setEditFromAccount] = useState(false)
@@ -344,6 +346,9 @@ export default function App() {
     <div className="app">
       <header className="top">
         <div className="brand"><span className="sign">STOP</span>over</div>
+        <NotificationBell userId={session.user.id} onOpen={(target) => {
+          setAccountView((v) => ({ moderation: target === 'moderation', key: v.key + 1 })); setShowAccount(true)
+        }} />
         <button className="btn link small account-btn" onClick={() => setShowAccount(true)} aria-label="Account">
           {profile?.display_name?.split(' ')[0] || 'Account'} ⚙︎
         </button>
@@ -399,6 +404,8 @@ export default function App() {
           <>
             {showAccount && profile && (
               <Account
+                key={accountView.key}
+                startModerating={accountView.moderation}
                 user={session.user}
                 profile={profile}
                 places={places}
