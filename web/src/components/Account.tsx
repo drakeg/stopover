@@ -15,13 +15,14 @@ const Note = ({ msg }: { msg: Msg }) => (msg ? <p className={msg.kind} role="sta
 
 const DETOURS = [5, 10, 25, 50, 100]
 
-export function Account({ user, profile, places, lists, activeListId, onSwitchList, onListsChanged, onProfile, onClose, onEditPlace, isAdmin }: {
+export function Account({ user, profile, places, lists, activeListId, onSwitchList, onListsChanged, onProfile, onClose, onEditPlace, isAdmin, startModerating }: {
   user: User; profile: Profile; places: Place[]; onProfile: (p: Profile) => void; onClose: () => void
   lists: List[]; activeListId: string | null; onSwitchList: (id: string) => void; onListsChanged: (switchTo?: string) => Promise<void> | void
   onEditPlace: (p: Place) => void
   isAdmin?: boolean
+  startModerating?: boolean
 }) {
-  const [moderating, setModerating] = useState(false)
+  const [moderating, setModerating] = useState(!!(startModerating && isAdmin))
   if (moderating) return <Moderation onClose={() => setModerating(false)} />
   return (
     <>

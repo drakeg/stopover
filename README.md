@@ -131,6 +131,16 @@ the drive-time server is down. Opens in Google or Apple Maps, split into parts i
 - DB: `checkins`, `friendships`, `friend_invites`, `blocks`, `messages`, `reports`; others' check-ins only via
   `who_is_at()`, `presence_summaries()`, `friends_plans()`.
 
+## Notifications
+
+The 🔔 in the header is an in-app inbox, kept live with Supabase Realtime. Rows in `public.notifications` are written only by database triggers:
+
+- a verified business replied to your review;
+- your business claim was verified or not approved;
+- for admins: a new business claim or a new report.
+
+Tapping one marks it read and opens Account or Moderation. Read notifications are cleaned up after 90 days. Email and web push will deliver the same rows (Sprint 11).
+
 ## Business listings
 
 A campground, diner or attraction can **claim its place**. Open the place and tap **Claim it**. Claims arrive under Account → Moderation → Business claims, where an admin verifies them, ideally by calling the business's publicly listed number. Once verified, a listing:
@@ -193,7 +203,7 @@ doesn't answer. If it's ever paused anyway: Supabase dashboard → the project �
 4. **Moderation.** Built in: Report on reviews and conversations; admins (rows in `public.admins`, editable only in the
    Supabase dashboard/SQL) get Account → Moderation to dismiss reports, hide reviews and suspend accounts. Suspended
    accounts keep their lists but can't post reviews, check in or message, and their reviews/check-ins disappear for
-   others. Still to do: push/email notifications for new messages and new reports.
+   others. Admins also get new reports and business claims in the 🔔 inbox; push/email delivery is still to do.
 5. **Privacy policy and terms.** Needed for the app stores and good practice; the app stores locations people save.
 6. **Map services.** Move off the free OpenStreetMap search/routing/Overpass servers (see Map services above).
    Overpass asks that public apps run their own instance or use a paid places API (Google Places Nearby, Mapbox, Foursquare).

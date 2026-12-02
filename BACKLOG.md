@@ -4,7 +4,7 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 
 | Priority | Item | Why | Target | Status |
 | --- | --- | --- | --- | --- |
-| P0 | CI on PRs, standards docs, badges, Docker/LAN testing | Reviewable, tested changes | Sprint 9 | In PR |
+| P0 | CI on PRs, standards docs, badges, Docker/LAN testing | Reviewable, tested changes | Sprint 9 | Done (v0.9.0) |
 | P0 | Business claim + approval flow | First thing a paying SMB needs | Sprint 10 | Done (#27) |
 | P0 | Business profile with RV facts + offer; verified badge | Core value for campgrounds/attractions | Sprint 10 | Done (#27) |
 | P0 | "Featured along your route" (labelled) in trip planner | What businesses pay for: travelers headed their way | Sprint 10 | Done (#27) |
@@ -12,11 +12,11 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P1 | Business dashboard (saves, plans, check-ins counts) | Shows ROI → renewals | Sprint 10 | Done (#27) |
 | P2 | Moderator can hide an owner reply; reports cover review + reply | Moderation completeness | Sprint 10 | Done (#29) |
 | P1 | Owner replies to reviews | Businesses expect it | Sprint 10 | Done (#28) |
-| P1 | Email/web-push notifications (messages, plans, reports, replies) | Messages and reports go unseen today | Sprint 11 | In progress: foreground message alert first; email/push pending |
+| P1 | Email/web-push notifications (messages, plans, reports, replies) | Messages and reports go unseen today | Sprint 11 | In progress: message alert (#41) and in-app inbox (#46) done; web push next; email needs a provider |
 | P1 | Custom SMTP + support email address | Supabase built-in email is rate-limited; legal pages need contact | Sprint 12 | Blocked: needs email provider/address |
 | P1 | Paid geocoding/places provider via Edge Function | Free OSM services aren't for public apps | Sprint 12 | Planned |
 | P1 | Business-facing landing page + outreach via the founder's RV YouTube channel | Distribution to both sides | Sprint 12 | Planned |
-| P1 | Choose a license (proprietary vs open source) | Repo is public with no license | — | **Decision needed** |
+| P1 | Choose a license | Repo is public | — | Done: MIT (#33) |
 | P2 | Report button on check-in notes | Completes moderation coverage | — | Backlog |
 | P2 | RV-aware routing (height/weight/propane) | Big differentiator, needs paid routing data | — | Backlog |
 | P2 | Photos on places and reviews | Richer listings | — | Backlog |
