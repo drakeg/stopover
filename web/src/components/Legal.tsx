@@ -1,26 +1,27 @@
 /**
  * Privacy policy and terms of use, reachable without signing in at
- *   …/stopover/#/privacy  and  …/stopover/#/terms
+ *   …/stopover/#/privacy  and  …/stopover/#/terms  (plus the …/#/business page for businesses)
  * (Google sign-in and the app stores ask for public links to both.)
  *
  * Plain-language drafts — have them reviewed before a public launch.
  */
+import { ForBusiness } from './ForBusiness'
 
 export const LEGAL_UPDATED = 'December 2, 2026'
 // TODO: replace with a dedicated support email address before launch
 export const CONTACT_URL = 'https://github.com/drakeg/stopover/issues'
 
-export type LegalPage = 'privacy' | 'terms'
+export type LegalPage = 'privacy' | 'terms' | 'business'
 
 export const legalPageFromHash = (hash = window.location.hash): LegalPage | null =>
-  hash === '#/privacy' ? 'privacy' : hash === '#/terms' ? 'terms' : null
+  hash === '#/privacy' ? 'privacy' : hash === '#/terms' ? 'terms' : hash === '#/business' ? 'business' : null
 
 export const legalHref = (p: LegalPage) => `${window.location.pathname}#/${p}`
 
 export function LegalLinks({ className = '' }: { className?: string }) {
   return (
     <p className={`legal-links muted small ${className}`}>
-      <a href={legalHref('privacy')}>Privacy</a> · <a href={legalHref('terms')}>Terms</a>
+      <a href={legalHref('business')}>For businesses</a> · <a href={legalHref('privacy')}>Privacy</a> · <a href={legalHref('terms')}>Terms</a>
     </p>
   )
 }
@@ -29,10 +30,10 @@ export function Legal({ page, onBack }: { page: LegalPage; onBack: () => void })
   return (
     <main className="legal">
       <button className="btn link" onClick={onBack}>‹ Back to Stopover</button>
-      <article className="card">
+      {page === 'business' ? <ForBusiness onStart={onBack} /> : <article className="card">
         {page === 'privacy' ? <Privacy /> : <Terms />}
         <p className="muted small">Last updated {LEGAL_UPDATED}. Questions? <a href={CONTACT_URL} target="_blank" rel="noreferrer">Contact us</a>.</p>
-      </article>
+      </article>}
     </main>
   )
 }

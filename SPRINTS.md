@@ -65,4 +65,8 @@ Security/dependency PRs reviewed and merged, privacy policy and terms pages, mod
 Email (and web push for installed apps) for new messages, friend plans, review replies, and new reports for admins; per-user notification settings.
 
 ### Sprint 12 — Launch readiness
-Custom SMTP for auth emails, support email, paid map/geocoding provider behind an Edge Function, app-store builds, landing page aimed at businesses.
+- [x] Landing page aimed at businesses: `#/business`, public, linked from the sign-in and app footers (#50)
+- [ ] Custom SMTP for auth emails (needs an email provider)
+- [ ] Support email for legal/business pages (needs an address)
+- [ ] Paid map/geocoding provider behind an Edge Function
+- [ ] App-store builds (Capacitor 9)

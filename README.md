@@ -151,6 +151,8 @@ Message alerts carry the sender's first name only, never the text. The VAPID pri
 
 ## Business listings
 
+Public pitch page for owners: https://drakeg.github.io/stopover/#/business
+
 A campground, diner or attraction can **claim its place**. Open the place and tap **Claim it**. Claims arrive under Account → Moderation → Business claims, where an admin verifies them, ideally by calling the business's publicly listed number. Once verified, a listing:
 
 - Shows a ✓ badge on the place, with RV facts (longest rig, big-rig parking, hookups, pets), an offer, a website and a phone number.
