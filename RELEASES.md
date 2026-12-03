@@ -8,6 +8,8 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 ## Unreleased
 
+- **For businesses page** at `#/business`: what a verified listing and Featured do, and how to claim. It's the link to share with campgrounds and attractions.
+
 - **Notifications:** 🔔 inbox in the header — a business replied to your review, your listing was verified or not, and (admins) new business claims and reports. Live updates; tap to jump to Account or Moderation. Unread-message alert banner (#41).
 - **Alerts:** turn on device notifications (web push) under Account — new messages (sender's first name only), replies to your reviews, listing updates, and admin claims/reports, even when Stopover is closed.
 - **Dependencies:** Capacitor 9, Vite 8.4, Vitest 5.1 and others (#45).

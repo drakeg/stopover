@@ -285,3 +285,10 @@ a.btn { color: var(--green-2); }
 .notif.unread { background: #eef5ee; }
 .bell-wrap { margin-right: .9rem; }
 .notif-panel { position: fixed; right: 16px; top: 64px; }
+
+/* For businesses page */
+.for-business h1 { font-size: 1.9rem; line-height: 1.15; margin: 0; }
+.for-business h2 { margin: 1rem 0 0; font-size: 1.15rem; }
+.for-business .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 700; color: var(--green); }
+.for-business .lede { font-size: 1.05rem; }
+.for-business .benefits, .for-business .steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
