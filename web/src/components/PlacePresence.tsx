@@ -5,6 +5,7 @@ import {
   checkIn, endCheckin, myCheckins, setCheckinVisibility, VISIBILITY, whenLabel, whoIsAt, HERE_HOURS,
   type Checkin, type Presence, type Visibility,
 } from '../lib/social'
+import { reportCheckin } from '../lib/moderation'
 import type { LatLng } from '../lib/geo'
 import type { Place } from '../lib/supabase'
 
@@ -183,12 +184,30 @@ export function PlacePresence({ place, defaultVisibility, onFixPin, onMessage, o
                   <div className="small">{o.kind === 'here' ? '📍 ' : '📅 '}{whenLabel(o)}</div>
                   {o.note && <div className="small muted">“{o.note}”</div>}
                 </div>
-                <button className="btn small" onClick={() => onMessage({ user_id: o.user_id, first_name: o.first_name, checkin_id: o.checkin_id })}>Message</button>
+                <div className="col-actions">
+                  <button className="btn small" onClick={() => onMessage({ user_id: o.user_id, first_name: o.first_name, checkin_id: o.checkin_id })}>Message</button>
+                  <ReportCheckinLink checkinId={o.checkin_id} />
+                </div>
               </li>
             ))}
           </ul>
         )}
       </div>
     </section>
+  )
+}
+
+function ReportCheckinLink({ checkinId }: { checkinId: string }) {
+  const [state, setState] = useState<'idle' | 'sent' | 'error'>('idle')
+  async function send() {
+    const reason = prompt('What’s wrong with this check-in? (Sent to the Stopover moderators, not the traveler.)')
+    if (reason === null) return
+    try { await reportCheckin(checkinId, reason); setState('sent') } catch { setState('error') }
+  }
+  if (state === 'sent') return <span className="muted small">Reported — thanks.</span>
+  return (
+    <button className="btn link small report-link" onClick={send}>
+      {state === 'error' ? 'Couldn’t report — try again' : 'Report'}
+    </button>
   )
 }

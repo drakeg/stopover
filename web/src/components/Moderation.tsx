@@ -74,6 +74,9 @@ export function Moderation({ onClose }: { onClose: () => void }) {
                   {r.review_id && !r.review_hidden && (
                     <button className="btn small" disabled={busy === r.id} onClick={() => act(r, 'hide-review')}>Hide review</button>
                   )}
+                  {r.kind === 'check-in' && (
+                    <button className="btn small" disabled={busy === r.id} onClick={() => act(r, 'end-checkin')}>End check-in</button>
+                  )}
                   {!r.reported_suspended && (
                     <button className="btn small danger" disabled={busy === r.id} onClick={() => act(r, 'suspend')}>Suspend {r.reported_name.split(' ')[0]}</button>
                   )}

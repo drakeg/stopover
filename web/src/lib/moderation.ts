@@ -23,7 +23,7 @@ export type AdminReport = {
 
 export type Suspended = { user_id: string; name: string; email: string | null; reason: string | null; created_at: string }
 
-export type ResolveAction = 'dismiss' | 'hide-review' | 'suspend'
+export type ResolveAction = 'dismiss' | 'hide-review' | 'end-checkin' | 'suspend'
 
 const rpc = async <T,>(fn: string, args?: Record<string, unknown>): Promise<T> => {
   const { data, error } = await supabase.rpc(fn, args)
@@ -36,6 +36,7 @@ export async function accountStatus(): Promise<AccountStatus> {
   return rows[0] ?? { is_admin: false, suspended: false, suspended_reason: null }
 }
 
+export const reportCheckin = (checkinId: string, reason: string) => rpc<void>('report_checkin', { p_checkin: checkinId, p_reason: reason })
 export const reportReview = (reviewId: string, reason: string) => rpc<void>('report_review', { p_review: reviewId, p_reason: reason })
 
 export const adminReports = (status: 'open' | 'resolved' | 'all' = 'open') => rpc<AdminReport[]>('admin_reports', { p_status: status })

@@ -8,6 +8,8 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 ## Unreleased
 
+- **Report check-ins:** a Report link next to each traveler under "Other travelers" sends the check-in (and its note) to moderators. Moderators get an **End check-in** action.
+
 - **For businesses page** at `#/business`: what a verified listing and Featured do, and how to claim. It's the link to share with campgrounds and attractions.
 
 - **Notifications:** 🔔 inbox in the header — a business replied to your review, your listing was verified or not, and (admins) new business claims and reports. Live updates; tap to jump to Account or Moderation. Unread-message alert banner (#41).
@@ -18,7 +20,7 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 - **Business listings:** owners claim a place, Stopover verifies it, and verified businesses show a ✓ badge, RV facts (rig length, big-rig parking, hookups, pets), an offer and contact details. Owners get a counts-only dashboard and can publicly reply to reviews of their place. Featured businesses appear, labelled Sponsored, along travelers' planned routes.
 
-**Migrations:** `20261120150000_businesses.sql` (applied to production Nov 20 2026; RLS tests in `supabase/tests/businesses_rls.sql`), `20261120180000_review_replies.sql` (applied Nov 20 2026; tests in `supabase/tests/review_replies_rls.sql`), `20261202080000_notifications.sql` (applied Dec 2 2026; tests in `supabase/tests/notifications_rls.sql`), `20261202090000_web_push.sql` (applied Dec 2 2026; tests in `supabase/tests/web_push_rls.sql`; needs Vault secrets `push_vapid_private`, `push_hook_secret`). Edge Function `push` deployed.
+**Migrations:** `20261120150000_businesses.sql` (applied to production Nov 20 2026; RLS tests in `supabase/tests/businesses_rls.sql`), `20261120180000_review_replies.sql` (applied Nov 20 2026; tests in `supabase/tests/review_replies_rls.sql`), `20261202080000_notifications.sql` (applied Dec 2 2026; tests in `supabase/tests/notifications_rls.sql`), `20261202090000_web_push.sql` (applied Dec 2 2026; tests in `supabase/tests/web_push_rls.sql`; needs Vault secrets `push_vapid_private`, `push_hook_secret`). Edge Function `push` deployed. `20261204070000_report_checkins.sql` (**not yet applied**; tests in `supabase/tests/report_checkins_rls.sql`).
 
 ## v0.9.0 — Beta (Nov 20 2026)
 

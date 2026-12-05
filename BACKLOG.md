@@ -17,7 +17,7 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P1 | Paid geocoding/places provider via Edge Function | Free OSM services aren't for public apps | Sprint 12 | Planned |
 | P1 | Business-facing landing page + outreach via the founder's RV YouTube channel | Distribution to both sides | Sprint 12 | Planned |
 | P1 | Choose a license | Repo is public | — | Done: MIT (#33) |
-| P2 | Report button on check-in notes | Completes moderation coverage | — | Backlog |
+| P2 | Report button on check-in notes | Completes moderation coverage | Sprint 8 follow-up | Done (this PR; migration pending apply) |
 | P2 | RV-aware routing (height/weight/propane) | Big differentiator, needs paid routing data | — | Backlog |
 | P2 | Photos on places and reviews | Richer listings | — | Backlog |
 | P2 | Import Google Maps saved lists | Faster onboarding | — | Backlog |

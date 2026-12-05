@@ -31,7 +31,7 @@ Been-there tab, duplicate warning across lists, community star ratings with RV p
 "I'm here"/"I'm going" check-ins with per-check-in visibility, friends (invite links + list mates), in-app messages, block and report.
 
 ### Sprint 8 — Trust, safety and operations (Nov 8–19) ✅
-Security/dependency PRs reviewed and merged, privacy policy and terms pages, moderation (report reviews, admin screen, suspensions), database keep-alive.
+Security/dependency PRs reviewed and merged, privacy policy and terms pages, moderation (report reviews, admin screen, suspensions), database keep-alive. Follow-up (Dec 4): report check-ins + moderator "End check-in".
 
 ## Current
 
