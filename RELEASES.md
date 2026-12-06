@@ -8,6 +8,8 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 ## Unreleased
 
+- **Security:** override `tar` to 8.1.3 (pulled in by `@capacitor/cli`), clearing a high-severity Dependabot alert for symlink-escape bugs during archive extraction. Build-time only; the website is unaffected.
+
 - **Report check-ins:** a Report link next to each traveler under "Other travelers" sends the check-in (and its note) to moderators. Moderators get an **End check-in** action.
 
 - **For businesses page** at `#/business`: what a verified listing and Featured do, and how to claim. It's the link to share with campgrounds and attractions.
