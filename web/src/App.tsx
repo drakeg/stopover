@@ -255,6 +255,22 @@ export default function App() {
     enrich(data as Place)
   }
 
+  /** Bulk import (Google Maps); the state backfill loop fills in city/state afterwards. */
+  async function importPlaces(ps: NewPlace[]): Promise<number> {
+    if (!activeId) throw new Error('No list is open yet — try again in a moment.')
+    const added: Place[] = []
+    for (let i = 0; i < ps.length; i += 100) {
+      const { data, error } = await supabase.from('places').insert(ps.slice(i, i + 100).map((p) => ({ ...p, list_id: activeId }))).select()
+      if (error) {
+        if (added.length) setPlaces((cur) => [...added, ...cur])
+        throw new Error(`Imported ${added.length}, then stopped: ${error.message}`)
+      }
+      added.push(...(data as Place[]))
+    }
+    setPlaces((cur) => [...added, ...cur])
+    return added.length
+  }
+
   async function updatePlace(p: Place, patch: PlacePatch, close = true) {
     const { data, error } = await supabase.from('places').update(patch).eq('id', p.id).select().single()
     if (error) throw error
@@ -416,6 +432,7 @@ export default function App() {
                 onProfile={setProfile}
                 onClose={() => setShowAccount(false)}
                 isAdmin={status?.is_admin}
+                onImportPlaces={importPlaces}
                 onEditPlace={(p) => { setEditing(p); setTab('places'); setShowAccount(false); setEditFromAccount(true) }}
               />
             )}

@@ -8,6 +8,8 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 ## Unreleased
 
+- **Import from Google Maps:** under Account → My places, choose files from Google Takeout (*Saved* list CSVs or *Maps (your places)* `Saved Places.json`) to add them to the open list. Places already in the list are skipped; rows Google exported without a map pin are listed so you can add them by search.
+
 - **Security:** override `tar` to 8.1.3 (pulled in by `@capacitor/cli`), clearing a high-severity Dependabot alert for symlink-escape bugs during archive extraction. Build-time only; the website is unaffected.
 
 - **Report check-ins:** a Report link next to each traveler under "Other travelers" sends the check-in (and its note) to moderators. Moderators get an **End check-in** action.

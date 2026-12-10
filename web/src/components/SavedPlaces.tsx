@@ -4,7 +4,8 @@ import {
   categoryOptions, EMPTY_QUERY, queryPlaces, regionKey, regionName, regionOptions,
   type PlaceQuery, type SortKey, type Status,
 } from '../lib/placeQuery'
-import type { Place } from '../lib/supabase'
+import type { NewPlace, Place } from '../lib/supabase'
+import { ImportGoogle } from './ImportGoogle'
 
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''
@@ -12,7 +13,9 @@ const fmtDate = (iso: string | null) =>
 const QUERY_KEY = 'stopover.savedPlacesQuery'
 
 /** Searchable, filterable, sortable list of everything the user has saved. */
-export function SavedPlaces({ places, listName, onEdit }: { places: Place[]; listName?: string; onEdit: (p: Place) => void }) {
+export function SavedPlaces({ places, listName, onEdit, onImport }: {
+  places: Place[]; listName?: string; onEdit: (p: Place) => void; onImport?: (ps: NewPlace[]) => Promise<number>
+}) {
   // Remembered for this browser session, so filters survive opening a place to edit it.
   const [q, setQ] = useState<PlaceQuery>(() => {
     try { return { ...EMPTY_QUERY, ...JSON.parse(sessionStorage.getItem(QUERY_KEY) ?? '{}') } } catch { return EMPTY_QUERY }
@@ -97,6 +100,7 @@ export function SavedPlaces({ places, listName, onEdit }: { places: Place[]; lis
               </span>
             )}
           </div>
+          {onImport && <ImportGoogle places={places} listName={listName} onImport={onImport} />}
           {noState > 0 && <p className="muted small">Looking up the state for {noState} place{noState === 1 ? '' : 's'}…</p>}
 
           {results.length === 0 ? (
