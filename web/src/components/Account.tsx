@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { appUrl, saveProfile, supabase, type MapsPref, type Place, type Profile } from '../lib/supabase'
+import { appUrl, saveProfile, supabase, type MapsPref, type NewPlace, type Place, type Profile } from '../lib/supabase'
 import { friendlyAuthError, MIN_PASSWORD } from './Auth'
 import { SavedPlaces } from './SavedPlaces'
 import { ListsCard } from './ListsCard'
@@ -16,10 +16,11 @@ const Note = ({ msg }: { msg: Msg }) => (msg ? <p className={msg.kind} role="sta
 
 const DETOURS = [5, 10, 25, 50, 100]
 
-export function Account({ user, profile, places, lists, activeListId, onSwitchList, onListsChanged, onProfile, onClose, onEditPlace, isAdmin, startModerating }: {
+export function Account({ user, profile, places, lists, activeListId, onSwitchList, onListsChanged, onProfile, onClose, onEditPlace, onImportPlaces, isAdmin, startModerating }: {
   user: User; profile: Profile; places: Place[]; onProfile: (p: Profile) => void; onClose: () => void
   lists: List[]; activeListId: string | null; onSwitchList: (id: string) => void; onListsChanged: (switchTo?: string) => Promise<void> | void
   onEditPlace: (p: Place) => void
+  onImportPlaces?: (ps: NewPlace[]) => Promise<number>
   isAdmin?: boolean
   startModerating?: boolean
 }) {
@@ -40,7 +41,7 @@ export function Account({ user, profile, places, lists, activeListId, onSwitchLi
       <MyBusinessCard />
       <PrivacyCard profile={profile} onProfile={onProfile} />
       <ListsCard userId={user.id} lists={lists} activeId={activeListId} onSwitch={onSwitchList} onChanged={onListsChanged} />
-      <SavedPlaces places={places} listName={lists.find((l) => l.id === activeListId)?.name} onEdit={onEditPlace} />
+      <SavedPlaces places={places} listName={lists.find((l) => l.id === activeListId)?.name} onEdit={onEditPlace} onImport={onImportPlaces} />
       <EmailCard user={user} />
       <PasswordCard />
       <section className="card stack">

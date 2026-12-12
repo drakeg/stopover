@@ -66,6 +66,7 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 
 ### Sprint 12 — Launch readiness
 - [x] Landing page aimed at businesses: `#/business`, public, linked from the sign-in and app footers (#50)
+- [x] Import Google Maps saved places (Takeout CSV/JSON) into a list
 - [ ] Custom SMTP for auth emails (needs an email provider)
 - [ ] Support email for legal/business pages (needs an address)
 - [ ] Paid map/geocoding provider behind an Edge Function

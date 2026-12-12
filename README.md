@@ -162,6 +162,13 @@ A campground, diner or attraction can **claim its place**. Open the place and ta
 
 Payment is manual for now; a hosted checkout link is next once a Stripe account and a price are chosen.
 
+## Import from Google Maps
+
+Account → My places → *Import from Google Maps* reads files from [Google Takeout](https://takeout.google.com/):
+*Saved* (one CSV per list) and *Maps (your places)* (`Saved Places.json`, starred places). Everything is parsed in the
+browser and added to the open list (up to 500 at a time); places already in that list are skipped. Google's list CSVs
+often have no coordinates. Those rows are named so you can add them with search.
+
 ## Shared lists
 
 Places belong to a **list**. Everyone starts with "My places"; you can make more (Account → Lists).
@@ -222,6 +229,5 @@ doesn't answer. If it's ever paused anyway: Supabase dashboard → the project �
 
 - RV-aware routing (height/weight/propane restrictions)
 - Photos on places
-- Import from Google Maps saved lists
 - Filter stops by type; reorder and export a trip as a multi-stop route
 - Share a list with travel companions

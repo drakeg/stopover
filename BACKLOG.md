@@ -15,12 +15,12 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P1 | Email/web-push notifications (messages, plans, reports, replies) | Messages and reports go unseen today | Sprint 11 | In progress: message alert (#41), in-app inbox (#46), web push (#49) done; email needs a provider |
 | P1 | Custom SMTP + support email address | Supabase built-in email is rate-limited; legal pages need contact | Sprint 12 | Blocked: needs email provider/address |
 | P1 | Paid geocoding/places provider via Edge Function | Free OSM services aren't for public apps | Sprint 12 | Planned |
-| P1 | Business-facing landing page + outreach via the founder's RV YouTube channel | Distribution to both sides | Sprint 12 | Planned |
+| P1 | Business-facing landing page + outreach via the founder's RV YouTube channel | Distribution to both sides | Sprint 12 | Landing page done (#50); outreach planned |
 | P1 | Choose a license | Repo is public | — | Done: MIT (#33) |
 | P2 | Report button on check-in notes | Completes moderation coverage | Sprint 8 follow-up | Done (migration applied Dec 5 2026) |
 | P2 | RV-aware routing (height/weight/propane) | Big differentiator, needs paid routing data | — | Backlog |
 | P2 | Photos on places and reviews | Richer listings | — | Backlog |
-| P2 | Import Google Maps saved lists | Faster onboarding | — | Backlog |
+| P2 | Import Google Maps saved lists | Faster onboarding | Sprint 12 | Done (Takeout CSV/JSON; list rows without pins must be added by search) |
 | P2 | App-store releases (iOS/Android) | Discoverability, push notifications | Sprint 12 | Backlog |
 | P2 | Leaked-password protection (Supabase paid plan) | Advisor warning | — | Backlog |
 
