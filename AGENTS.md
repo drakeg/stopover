@@ -34,3 +34,4 @@ docker compose up # same, in a container (from repo root)
 6. **Git identity** for agent commits: `Claude <noreply@anthropic.com>` (unverified-commit check).
 7. **Docs.** Update README / SPRINTS / BACKLOG / RELEASES in the same PR as the behavior change.
 8. **Free tier.** Supabase free projects pause after ~7 days idle; `keepalive.yml` prevents it. If the app can't sign in, check the project status first.
+9. **Sprint cadence: large batches.** Each sprint bundles many changes (all ready Sprint/backlog items that fit), not single-item slices. Loop: build a big batch → lint/type-check/test/build → fix → build the next batch → test again. One PR per sprint batch is fine; keep commits per item so review and rollback stay easy.
