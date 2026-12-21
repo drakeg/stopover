@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { formatDuration, formatMiles, getRouteVia, reverseGeocode, tripLinks, type Located, type MapsApp, type Route } from '../lib/geo'
 import { getCurrentLocation } from '../lib/location'
 import { planOrder, type EndMode } from '../lib/optimize'
 import type { Place } from '../lib/supabase'
 import { MapView, type MapPin } from './MapView'
 import { Endpoint } from './TripPlanner'
+import { RouteNotes, RvPicker } from './RvProfiles'
+import { useRvProfiles } from '../lib/useRvProfiles'
+import { toVehicle } from '../lib/rv'
 
 type Result = { ordered: Place[]; route: Route | null; usedDriveTimes: boolean }
 
 /** Pick several saved places → best order from real drive times → open in Maps. */
 export function RoutePlanner({ initial, mapsFirst, onClose }: { initial: Place[]; mapsFirst: MapsApp; onClose: () => void }) {
   const [stops, setStops] = useState(initial)
+  const rv = useRvProfiles()
+  const vehicle = useMemo(() => (rv.current ? toVehicle(rv.current) : null), [rv.current])
   const [start, setStart] = useState<Located | null>(null)
   const [locating, setLocating] = useState(true)
   const [endMode, setEndMode] = useState<EndMode>('last-stop')
@@ -40,13 +45,13 @@ export function RoutePlanner({ initial, mapsFirst, onClose }: { initial: Place[]
     ;(async () => {
       const plan = await planOrder(start!, stops, endMode, dest ?? undefined, ctrl.signal)
       const via = [start!, ...plan.ordered, ...(endMode === 'back-to-start' ? [start!] : endMode === 'fixed' && dest ? [dest] : [])]
-      const route = await getRouteVia(via).catch(() => null)
+      const route = await getRouteVia(via, vehicle).catch((e) => { if (!ctrl.signal.aborted) setErr(e instanceof Error ? e.message : String(e)); return null })
       if (!ctrl.signal.aborted) setResult({ ...plan, route })
     })()
       .catch((e) => { if (e?.name !== 'AbortError') setErr(e instanceof Error ? e.message : String(e)) })
       .finally(() => { if (!ctrl.signal.aborted) setBusy(false) })
     return () => ctrl.abort()
-  }, [ready, start, stops, endMode, dest])
+  }, [ready, start, stops, endMode, dest, vehicle])
 
   const ordered = result?.ordered ?? []
   const asStops = (ps: Place[]) => ps.map((p) => ({ lat: p.lat, lng: p.lng, name: p.name }))
@@ -83,6 +88,7 @@ export function RoutePlanner({ initial, mapsFirst, onClose }: { initial: Place[]
         </div>
         {endMode === 'fixed' && <Endpoint label="Heading to" value={dest} onChange={setDest} />}
         {!start && !locating && <p className="muted small">Choose a starting point to work out the order.</p>}
+        <RvPicker profiles={rv.profiles} value={rv.selected} onChange={rv.setSelected} />
       </section>
 
       <section className="card stack">
@@ -92,6 +98,7 @@ export function RoutePlanner({ initial, mapsFirst, onClose }: { initial: Place[]
             <span className="small"><strong>{formatMiles(result.route.distanceMi)} mi</strong> · {formatDuration(result.route.durationMin)}</span>
           )}
         </div>
+        {result?.route && !busy && <RouteNotes route={result.route} rvName={rv.current?.name} />}
         <MapView pins={pins} route={result?.route?.coords} height={300} />
         {err && <p className="error">{err}</p>}
         {result && !result.usedDriveTimes && (

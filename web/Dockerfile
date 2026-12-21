@@ -6,12 +6,16 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-FROM deps AS dev
+# Routing helpers shared with the Edge Functions; the app imports ../../../supabase/functions/_shared
+FROM deps AS withshared
+COPY --from=shared . /supabase/functions/_shared
+
+FROM withshared AS dev
 COPY . .
 EXPOSE 5173
 CMD ["npm", "run", "dev:lan"]
 
-FROM deps AS build
+FROM withshared AS build
 COPY . .
 RUN npm run build
 

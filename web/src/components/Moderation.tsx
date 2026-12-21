@@ -4,6 +4,7 @@ import {
   type AdminReport, type ResolveAction, type Suspended,
 } from '../lib/moderation'
 import { BusinessAdmin } from './Business'
+import { RoutingMonitor } from './RvProfiles'
 
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''
@@ -113,6 +114,7 @@ export function Moderation({ onClose }: { onClose: () => void }) {
       </section>
 
       <BusinessAdmin />
+      <RoutingMonitor />
     </>
   )
 }

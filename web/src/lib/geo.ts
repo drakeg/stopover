@@ -1,6 +1,9 @@
 import { lineString, point } from '@turf/helpers'
 import nearestPointOnLine from '@turf/nearest-point-on-line'
-import type { Place } from './supabase'
+import { supabase, type Place } from './supabase'
+import type { Restriction, Vehicle } from '../../../supabase/functions/_shared/routing.ts'
+
+export type { Restriction, Vehicle }
 
 export type LatLng = { lat: number; lng: number }
 export type Located = LatLng & { label: string }
@@ -108,12 +111,23 @@ export async function searchPlaces(query: string, near?: LatLng): Promise<Locate
   if (SHORT_LINK.test(q))
     throw new Error('Short share links can’t be read. Open the link, then copy the full address-bar URL or the coordinates.')
 
+  const paid = await viaEdge<{ results: Located[] }>('geocode', { q, near })
+  if (paid?.results?.length) return paid.results
+
   const [a, b] = await Promise.allSettled([photon(q, near), nominatim(q)])
   if (a.status === 'rejected' && b.status === 'rejected') throw new Error('Search is unavailable right now. Try again, or pick on the map.')
   return mergeResults(a.status === 'fulfilled' ? a.value : [], b.status === 'fulfilled' ? b.value : [])
 }
 
 export async function reverseGeocode(p: LatLng): Promise<({ name: string; address: string } & Locality) | null> {
+  // Nominatim stays first here: it returns city/state codes the app stores. Stadia is
+  // only asked when Nominatim is down.
+  try { const r = await nominatimReverse(p); if (r) return r } catch { /* fall through */ }
+  const paid = await viaEdge<{ result: { name: string; address: string } | null }>('geocode', { reverse: p })
+  return paid?.result ? { ...paid.result, city: null, state: null, country: null } : null
+}
+
+async function nominatimReverse(p: LatLng): Promise<({ name: string; address: string } & Locality) | null> {
   const res = await fetch(`${NOMINATIM}/reverse?format=jsonv2&zoom=17&addressdetails=1&lat=${p.lat}&lon=${p.lng}`, {
     headers: { Accept: 'application/json' },
   })
@@ -123,7 +137,23 @@ export async function reverseGeocode(p: LatLng): Promise<({ name: string; addres
   return { name: r.name || r.display_name.split(',')[0], address: r.display_name, ...localityFrom(r.address) }
 }
 
-// ---------- Routing (OSRM) ----------
+// ---------- Paid provider via Edge Functions ----------
+/**
+ * Calls a Stopover Edge Function (geocode / route). Returns null when the function is
+ * unreachable, the user is signed out, or it answers { fallback: true } (no Stadia key,
+ * or Stadia failed) — callers then use the free OpenStreetMap services directly.
+ */
+export async function viaEdge<T>(fn: 'geocode' | 'route', body: Record<string, unknown>): Promise<T | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke(fn, { body })
+    if (error || !data || (data as { fallback?: boolean }).fallback) return null
+    return data as T
+  } catch {
+    return null
+  }
+}
+
+// ---------- Routing (Stadia via `route` Edge Function, OSRM fallback) ----------
 // The public demo server is fine for personal use; see README for production options.
 export const OSRM = 'https://router.project-osrm.org'
 
@@ -131,14 +161,37 @@ export type Route = {
   coords: [number, number][] // [lng, lat] pairs, GeoJSON order
   distanceMi: number
   durationMin: number
+  provider?: 'stadia' | 'osrm'
+  /** True when the RV's height/weight/propane limits were used to pick the road. */
+  vehicleApplied?: boolean
+  /** Curated propane restrictions the route passes through. */
+  propane?: Restriction[]
 }
 
-export async function getRoute(from: LatLng, to: LatLng): Promise<Route> {
-  return getRouteVia([from, to])
+export async function getRoute(from: LatLng, to: LatLng, vehicle?: Vehicle | null): Promise<Route> {
+  return getRouteVia([from, to], vehicle)
 }
 
-/** Driving route through the points in the given order. */
-export async function getRouteVia(points: LatLng[]): Promise<Route> {
+export class NoRvRouteError extends Error {}
+
+/** Driving route through the points in the given order; RV-aware when a vehicle is given. */
+export async function getRouteVia(points: LatLng[], vehicle?: Vehicle | null): Promise<Route> {
+  try {
+    const { data, error } = await supabase.functions.invoke('route', { body: { points, vehicle: vehicle ?? null } })
+    if (!error && data?.coords) return data as Route
+    // 422 = Valhalla found no road that fits the RV: tell the user rather than ignore the limits.
+    const status = (error as { context?: Response } | null)?.context?.status
+    if (status === 422) {
+      const body = await (error as { context: Response }).context.json().catch(() => ({}))
+      throw new NoRvRouteError(body.error ?? 'No route fits this RV')
+    }
+  } catch (e) {
+    if (e instanceof NoRvRouteError) throw e
+  }
+  return { ...(await osrmRoute(points)), provider: 'osrm', vehicleApplied: false }
+}
+
+async function osrmRoute(points: LatLng[]): Promise<Route> {
   const coords = points.map((p) => `${p.lng},${p.lat}`).join(';')
   const url = `${OSRM}/route/v1/driving/${coords}?overview=full&geometries=geojson`
   const res = await fetch(url)

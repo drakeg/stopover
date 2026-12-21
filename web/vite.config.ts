@@ -11,4 +11,6 @@ export default defineConfig({
     ),
   },
   plugins: [react()],
+  // Pure routing helpers are shared with the Edge Functions (supabase/functions/_shared).
+  server: { fs: { allow: ['.', '../supabase/functions/_shared'] } },
 })
