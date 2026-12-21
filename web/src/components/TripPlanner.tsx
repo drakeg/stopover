@@ -9,6 +9,9 @@ import { LocationSearch } from './LocationSearch'
 import { MapView, type MapPin } from './MapView'
 import { StarSummary } from './Reviews'
 import { FeaturedAlongRoute } from './Business'
+import { RouteNotes, RvPicker } from './RvProfiles'
+import { useRvProfiles } from '../lib/useRvProfiles'
+import { toVehicle } from '../lib/rv'
 import type { Summary } from '../lib/reviews'
 
 const DETOURS = [5, 10, 25, 50, 100]
@@ -53,6 +56,7 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
   const [detour, setDetour] = useState(defaultDetour)
   const [route, setRoute] = useState<Route | null>(null)
   const [busy, setBusy] = useState(false)
+  const rv = useRvProfiles()
   const [err, setErr] = useState<string | null>(null)
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
 
@@ -76,7 +80,7 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
   async function plan(s = start, e = end) {
     if (!s || !e) return
     setBusy(true); setErr(null)
-    try { setRoute(await getRoute(s, e)) }
+    try { setRoute(await getRoute(s, e, rv.current ? toVehicle(rv.current) : null)) }
     catch (x) { setErr(x instanceof Error ? x.message : 'Routing failed'); setRoute(null) }
     finally { setBusy(false) }
   }
@@ -143,6 +147,7 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
             ))}
           </div>
         </label>
+        <RvPicker profiles={rv.profiles} value={rv.selected} onChange={rv.setSelected} />
         <button className="btn primary wide" disabled={!start || !end || busy} onClick={() => plan()}>
           {busy ? 'Routing…' : 'Find stops along the way'}
         </button>
@@ -155,6 +160,7 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
             <span><strong>{formatMiles(route.distanceMi)} mi</strong> · {formatDuration(route.durationMin)} driving</span>
             <button className="btn small" onClick={saveTrip}>Save trip</button>
           </div>
+          <RouteNotes route={route} rvName={rv.current?.name} />
           <MapView pins={pins} route={route.coords} height={360} />
           <h3>{stops.length ? `${stops.length} of your places along the way` : 'None of your places are near this route'}</h3>
           {!stops.length && <p className="muted">Try a wider detour distance, or add more places to your list.</p>}
