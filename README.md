@@ -82,11 +82,25 @@ Until then, the website can be installed on a phone from Safari/Chrome → *Add 
 | Job | Service now | Notes |
 |---|---|---|
 | Map tiles | OpenStreetMap | Free; fine for personal use |
-| Search / address lookup | OSM Nominatim | Free, ~1 request/sec, so search runs on button press |
-| Driving routes and drive-time matrix | OSRM public demo server | Free, best-effort, no uptime guarantee |
+| Search / address lookup | Stadia Maps geocoding via the `geocode` Edge Function; falls back to OSM Photon + Nominatim | Stadia needs `STADIA_API_KEY`; reverse lookup stays on Nominatim (it returns city/state codes) |
+| Driving routes | Stadia Maps (hosted Valhalla) via the `route` Edge Function, RV-aware `truck` costing; falls back to the OSRM demo server | OSRM ignores RV limits — the app says so when that happens |
+| Drive-time matrix ("Route several") | OSRM public demo server | Free, best-effort, no uptime guarantee |
 | "What's nearby" suggestions | OSM Overpass API (overpass-api.de, kumi.systems fallback) | Free; ~10,000 requests/day guidance; not meant as a public app's backend |
 
-All three live in `web/src/lib/geo.ts` and `MapView.tsx`. Before opening the app to the public, move to a provider with an API key (Mapbox, MapTiler, Stadia Maps, OpenRouteService), ideally called through a Supabase Edge Function so the key isn't in the app.
+Browser code lives in `web/src/lib/geo.ts` and `MapView.tsx`; the paid provider sits behind `supabase/functions/geocode` and `supabase/functions/route` (shared logic in `supabase/functions/_shared/`), so the key never ships in the app.
+
+**Turning on Stadia Maps.** Until the secret is set, both functions answer `{ fallback: true }` and the app uses the free services, so it is safe to deploy first.
+
+```bash
+supabase functions deploy geocode route
+supabase secrets set STADIA_API_KEY=...   # Stadia Maps dashboard → API keys
+```
+
+Stadia's terms allow permanent storage of geocoded results (Stopover saves place coordinates) only on a **Standard plan or higher**; stay on the fallback until then. Calls are signed-in only and rate limited per user (30 searches / 20 routes a minute).
+
+**RV-aware routing.** Account → My RVs stores height, width, length, weight and propane (owner-only). The planners route with Valhalla `truck` costing (`hazmat` on when carrying propane), and every route is checked against `propane_restrictions`, a curated list admins maintain because OSM tunnel tags are patchy. Seeded rows are marked unverified until an admin checks the source.
+
+**Monitoring.** Each function call is logged to `routing_calls` (latency, status, provider, fallback, credits). Admins see calls, errors, fallback rate, p50/p95 latency and credits under Moderation → Map & routing health, with warnings above 5% errors, 20% fallbacks or 3 s p95.
 
 ## Adding places on the road
 

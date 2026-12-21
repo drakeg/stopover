@@ -69,5 +69,17 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 - [x] Import Google Maps saved places (Takeout CSV/JSON) into a list
 - [ ] Custom SMTP for auth emails (needs an email provider)
 - [ ] Support email for legal/business pages (needs an address)
-- [ ] Paid map/geocoding provider behind an Edge Function
+- [x] Paid map/geocoding provider behind an Edge Function (Sprint 13)
 - [ ] App-store builds (Capacitor 9)
+
+### Sprint 13 — Paid routing, RV profiles, monitoring (Dec 20) — in review
+**Goal:** Move search and routing behind Edge Functions with a paid provider, route for the actual rig, and see when growth hurts speed or cost.
+- [x] `geocode` / `route` Edge Functions: Stadia Maps (Pelias + hosted Valhalla), key as a Supabase secret, per-user rate limit, OSRM/OSM fallback
+- [x] RV profiles (`rv_profiles`, owner-only RLS) under Account → My RVs; picker in Plan a trip and Route several
+- [x] Valhalla `truck` costing with height/width/length/weight, `hazmat` for propane; warning when the fallback ignored RV limits
+- [x] Curated `propane_restrictions` (admins edit) checked against every route; starter tunnels seeded as unverified
+- [x] Routing monitoring: `routing_calls` log, admin-only `routing_stats()`, Moderation → Map & routing health with alert thresholds
+- [ ] Stadia Standard plan + `STADIA_API_KEY` secret — **needs the owner's Stadia account**
+- [ ] Admin screen to add/verify propane restrictions (SQL for now)
+- [ ] Off-app alerts (email/push to admins) when thresholds trip
+**Acceptance:** With no key the app behaves exactly as before; with a key, routes honour the RV's limits and calls appear in the health panel; RLS test passes against the live project.
