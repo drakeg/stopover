@@ -1,14 +1,20 @@
 -- Tests for RV profiles, propane restrictions and routing monitoring. Run after the
 -- migration inside a transaction; always rolls back (ends with 'ALL PASSED').
--- A = ordinary account, G = another account, ADM = any row in public.admins.
+-- A = ordinary account, G = an admin account, O = any other non-admin account.
 do $$
 declare
   a uuid := 'dd16b9ef-cfda-4f26-9302-f59b2532c225';
   g uuid := 'd0913fc4-de12-4b99-ba3c-b833c7c1f378';
-  adm uuid := (select user_id from public.admins where user_id not in ('dd16b9ef-cfda-4f26-9302-f59b2532c225', 'd0913fc4-de12-4b99-ba3c-b833c7c1f378') limit 1);
+  adm uuid := g;
+  o uuid := (select u.id from auth.users u where u.id not in (a, g) and not exists (select 1 from public.admins x where x.user_id = u.id) limit 1);
   n int; ok boolean; pid uuid;
 begin
-  assert adm is not null, 'needs an admin account';
+  assert exists (select 1 from public.admins where user_id = adm), 'G must be an admin';
+  if o is null then -- create a throwaway non-admin user; rolled back with everything else
+    o := gen_random_uuid();
+    insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
+      values (o, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rls-test-' || o || '@example.com', now(), now());
+  end if;
   -- service role (Edge Function) logs a call
   insert into public.routing_calls (user_id, fn, provider, ok, latency_ms, credits) values (a, 'route', 'stadia', true, 420, 1);
 
@@ -24,7 +30,7 @@ begin
     values ('Second', 4, 2.5, 10, 5, true); exception when unique_violation then ok := true; end;
   assert ok, 'only one default RV per user';
   ok := false; begin insert into public.rv_profiles (user_id, name, height_m, width_m, length_m, weight_t)
-    values (g, 'Spoof', 4, 2.5, 10, 5); exception when others then ok := true; end;
+    values (o, 'Spoof', 4, 2.5, 10, 5); exception when others then ok := true; end;
   assert ok, 'cannot create an RV for someone else';
   ok := false; begin insert into public.rv_profiles (name, height_m, width_m, length_m, weight_t)
     values ('Giant', 9, 2.5, 10, 5); exception when check_violation then ok := true; end;
@@ -48,7 +54,7 @@ begin
   assert ok, 'routing_stats is admin-only';
 
   -- another user sees none of A's RVs and cannot change them
-  perform set_config('request.jwt.claims', json_build_object('sub', g, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', o, 'role', 'authenticated')::text, true);
   select count(*) into n from public.rv_profiles;
   assert n = 0, 'others cannot see RVs';
   update public.rv_profiles set name = 'mine' where id = pid;
