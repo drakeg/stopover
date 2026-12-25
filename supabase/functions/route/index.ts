@@ -39,7 +39,8 @@ async function viaOsrm(points: LatLng[]): Promise<RouteResult> {
 }
 
 async function propaneOnRoute(coords: [number, number][]): Promise<Restriction[]> {
-  const b = bbox(coords)
+  // Wide enough for the largest allowed radius (20 km), so big restrictions centred off the route still count.
+  const b = bbox(coords, 0.3)
   const { data, error } = await db.from('propane_restrictions')
     .select('id, name, kind, rule, lat, lng, radius_m, source_url, verified_at')
     .eq('active', true)
