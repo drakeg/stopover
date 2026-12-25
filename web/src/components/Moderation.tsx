@@ -4,6 +4,7 @@ import {
   type AdminReport, type ResolveAction, type Suspended,
 } from '../lib/moderation'
 import { BusinessAdmin } from './Business'
+import { PropaneAdmin } from './PropaneAdmin'
 import { RoutingMonitor } from './RvProfiles'
 
 const fmt = (iso: string | null) =>
@@ -114,6 +115,7 @@ export function Moderation({ onClose }: { onClose: () => void }) {
       </section>
 
       <BusinessAdmin />
+      <PropaneAdmin />
       <RoutingMonitor />
     </>
   )
