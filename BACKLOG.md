@@ -18,8 +18,8 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P1 | Business-facing landing page + outreach via the founder's RV YouTube channel | Distribution to both sides | Sprint 12 | Landing page done (#50); outreach planned |
 | P1 | Choose a license | Repo is public | — | Done: MIT (#33) |
 | P2 | Report button on check-in notes | Completes moderation coverage | Sprint 8 follow-up | Done (migration applied Dec 5 2026) |
-| P2 | RV-aware routing (height/weight/propane) | Big differentiator, needs paid routing data | Sprint 13 | Built: `rv_profiles`, Valhalla truck costing, curated `propane_restrictions`. Next: admin screen for restrictions |
-| P2 | Monitoring: map/routing usage and performance | Know when growth hurts speed or cost | Sprint 13 | Built: `routing_calls` + admin health panel with thresholds. Next: off-app alerts; re-evaluate providers if cost/latency degrades |
+| P2 | RV-aware routing (height/weight/propane) | Big differentiator, needs paid routing data | Sprint 13 | Built: `rv_profiles`, Valhalla truck costing, curated `propane_restrictions` with an admin screen (Sprint 14) |
+| P2 | Monitoring: map/routing usage and performance | Know when growth hurts speed or cost | Sprint 13 | Built: `routing_calls` + admin health panel with thresholds; off-app alerts to admins (Sprint 14). Next: re-evaluate providers if cost/latency degrades |
 | P2 | Photos on places and reviews | Richer listings | — | Backlog |
 | P2 | Import Google Maps saved lists | Faster onboarding | Sprint 12 | Done (Takeout CSV/JSON; list rows without pins must be added by search) |
 | P2 | App-store releases (iOS/Android) | Discoverability, push notifications | Sprint 12 | Backlog |
