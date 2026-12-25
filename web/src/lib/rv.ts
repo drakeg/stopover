@@ -76,17 +76,15 @@ export async function routingStats(hours = 24): Promise<RoutingStat[]> {
   return data as RoutingStat[]
 }
 
-/** Health warnings for the admin panel. Thresholds are deliberately simple. */
-export function routingAlerts(stats: RoutingStat[]): string[] {
-  const alerts: string[] = []
-  for (const s of stats) {
-    const calls = Number(s.calls)
-    if (calls < 10) continue
-    const errRate = Number(s.errors) / calls
-    const fbRate = Number(s.fallbacks) / calls
-    if (errRate > 0.05) alerts.push(`${s.fn} via ${s.provider}: ${Math.round(errRate * 100)}% errors`)
-    if (fbRate > 0.2) alerts.push(`${s.fn} via ${s.provider}: ${Math.round(fbRate * 100)}% fell back to free services`)
-    if ((s.p95_ms ?? 0) > 3000) alerts.push(`${s.fn} via ${s.provider}: slow (p95 ${s.p95_ms} ms)`)
-  }
-  return alerts
+/** Health warnings. Thresholds live in the database (private.routing_health), shared with the alerts job. */
+export async function routingAlerts(hours = 24): Promise<string[]> {
+  const { data, error } = await supabase.rpc('routing_alerts', { hours })
+  if (error) throw error
+  return data as string[]
+}
+
+/** Sends this admin a test alert: inbox, devices with alerts on, and email when it's set up. */
+export async function sendTestAlert(): Promise<void> {
+  const { error } = await supabase.rpc('admin_test_alert')
+  if (error) throw error
 }

@@ -100,7 +100,18 @@ Stadia's terms allow permanent storage of geocoded results (Stopover saves place
 
 **RV-aware routing.** Account → My RVs stores height, width, length, weight and propane (owner-only). The planners route with Valhalla `truck` costing (`hazmat` on when carrying propane), and every route is checked against `propane_restrictions`, a curated list admins maintain because OSM tunnel tags are patchy. Seeded rows are marked unverified until an admin checks the source.
 
-**Monitoring.** Each function call is logged to `routing_calls` (latency, status, provider, fallback, credits). Admins see calls, errors, fallback rate, p50/p95 latency and credits under Moderation → Map & routing health, with warnings above 5% errors, 20% fallbacks or 3 s p95.
+Admins add, edit, verify, turn off and delete them under Moderation → **Propane restrictions**. A row needs a source link before it can be verified, and changing its place, reach, rule or source sends it back to “To check”.
+
+**Monitoring.** Each function call is logged to `routing_calls` (latency, status, provider, fallback, credits). Admins see calls, errors, fallback rate, p50/p95 latency and credits under Moderation → Map & routing health, with warnings above 5% errors, 20% fallbacks or 3 s p95 (10+ calls; fallbacks count only against calls that tried the paid provider, so nothing fires while Stadia is off). The thresholds live in one place, `private.routing_health`.
+
+**Off-app alerts.** A `pg_cron` job checks the last 24 hours every 15 minutes. When a warning starts, and once a day while it lasts, every admin gets a 🔔 notification, a web push on devices with alerts on, and an email if email is set up. A warning must stay clear for 6 hours before it counts as new. *Send me a test alert* in the health panel tests the whole path. To turn on email (needs a [Resend](https://resend.com) account and a verified sending domain):
+
+```bash
+supabase functions deploy admin-email --no-verify-jwt   # called by the database with the shared hook secret
+supabase secrets set RESEND_API_KEY=... ALERT_EMAIL_FROM="Stopover <alerts@your-domain>"
+```
+
+**Scheduled jobs** (`select * from cron.job`, UTC): `routing-health` every 15 min; `prune-routing-calls` daily 08:23 (keeps 90 days); `prune-cron-log` daily 08:38 (keeps 14 days).
 
 ## Adding places on the road
 
@@ -147,11 +158,11 @@ the drive-time server is down. Opens in Google or Apple Maps, split into parts i
 
 ## Notifications
 
-The 🔔 in the header is an in-app inbox, kept live with Supabase Realtime. Rows in `public.notifications` are written only by database triggers:
+The 🔔 in the header is an in-app inbox, kept live with Supabase Realtime. Rows in `public.notifications` are written only by the database (triggers and jobs):
 
 - a verified business replied to your review;
 - your business claim was verified or not approved;
-- for admins: a new business claim or a new report.
+- for admins: a new business claim, a new report, or a map & routing health warning (from a scheduled job).
 
 Tapping one marks it read and opens Account or Moderation. Read notifications are cleaned up after 90 days.
 
@@ -161,7 +172,7 @@ Tapping one marks it read and opens Account or Moderation. Read notifications ar
 2. `private.push` posts through `pg_net` to the `push` Edge Function (`supabase/functions/push`), authenticated with a shared secret.
 3. The function sends standard Web Push to each device the user registered, and removes any that have expired.
 
-Message alerts carry the sender's first name only, never the text. The VAPID private key and the shared hook secret live in Supabase Vault as `push_vapid_private` and `push_hook_secret`. They're created once with `vault.create_secret`, never committed. The public key is in `web/src/lib/push.ts` and the function. Email delivery is still to do; it needs an email provider.
+Message alerts carry the sender's first name only, never the text. The VAPID private key and the shared hook secret live in Supabase Vault as `push_vapid_private` and `push_hook_secret`. They're created once with `vault.create_secret`, never committed. The public key is in `web/src/lib/push.ts` and the function. Email covers admin routing alerts only, once a provider is set (see *Off-app alerts*); email for travelers is still to do.
 
 ## Business listings
 

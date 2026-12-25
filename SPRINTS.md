@@ -72,7 +72,7 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 - [x] Paid map/geocoding provider behind an Edge Function (Sprint 13)
 - [ ] App-store builds (Capacitor 9)
 
-### Sprint 13 — Paid routing, RV profiles, monitoring (Dec 20) — in review
+### Sprint 13 — Paid routing, RV profiles, monitoring (Dec 20) — merged, migration applied
 **Goal:** Move search and routing behind Edge Functions with a paid provider, route for the actual rig, and see when growth hurts speed or cost.
 - [x] `geocode` / `route` Edge Functions: Stadia Maps (Pelias + hosted Valhalla), key as a Supabase secret, per-user rate limit, OSRM/OSM fallback
 - [x] RV profiles (`rv_profiles`, owner-only RLS) under Account → My RVs; picker in Plan a trip and Route several
@@ -80,6 +80,17 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 - [x] Curated `propane_restrictions` (admins edit) checked against every route; starter tunnels seeded as unverified
 - [x] Routing monitoring: `routing_calls` log, admin-only `routing_stats()`, Moderation → Map & routing health with alert thresholds
 - [ ] Stadia Standard plan + `STADIA_API_KEY` secret — **needs the owner's Stadia account**
-- [ ] Admin screen to add/verify propane restrictions (SQL for now)
-- [ ] Off-app alerts (email/push to admins) when thresholds trip
+- [x] Admin screen and off-app alerts → Sprint 14
+- [ ] Deploy the `geocode` and `route` Edge Functions (not deployed as of Dec 25; the app uses the free services until then)
 **Acceptance:** With no key the app behaves exactly as before; with a key, routes honour the RV's limits and calls appear in the health panel; RLS test passes against the live project.
+
+### Sprint 14 — Routing operations (Dec 25) — in review
+**Goal:** Keep the propane list trustworthy without SQL, and hear about routing trouble without opening the app.
+- [x] Moderation → Propane restrictions: add, edit, verify, turn off, delete; verifying needs a source, edits clear it
+- [x] Routing health alerts to admins (🔔, web push, email) from a 15-minute job, with daily reminders and no repeats for flapping
+- [x] Fallback warning ignores periods when the paid provider is off (it would have fired constantly)
+- [x] `private.prune_routing_calls()` scheduled daily; cron log pruned too
+- [x] `route` checks restrictions up to the largest allowed reach (20 km) from the route
+- [ ] Apply the migration; deploy `admin-email` and `route`
+- [ ] Email delivery — **needs a Resend account and sending domain**
+**Acceptance:** An admin can verify a restriction end-to-end in the app; *Send me a test alert* arrives on a phone; three jobs show in `cron.job`; `supabase/tests/routing_ops_rls.sql` passes on the live project.

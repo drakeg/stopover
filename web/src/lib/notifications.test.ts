@@ -5,6 +5,7 @@ describe('notifications', () => {
   it('routes admin items to moderation and business items to the account page', () => {
     expect(notificationTarget('claim_pending')).toBe('moderation')
     expect(notificationTarget('report_new')).toBe('moderation')
+    expect(notificationTarget('routing_alert')).toBe('moderation')
     expect(notificationTarget('business_verified')).toBe('account')
     expect(notificationTarget('review_reply')).toBeNull()
   })

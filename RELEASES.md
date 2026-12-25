@@ -8,6 +8,9 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 ## Unreleased
 
+- **Propane restrictions (admins):** add, edit, verify and turn off tunnels, bridges and roads that limit propane, under Moderation. No more SQL.
+- **Routing health alerts (admins):** a 🔔 notification and device alert when search or routing has trouble, plus email once a provider is set. Old call logs are now pruned daily.
+- **Migration (not yet applied):** `20261225170000_routing_ops.sql` (enables `pg_cron`; tests in `supabase/tests/routing_ops_rls.sql`). Deploy Edge Functions `admin-email` (with `--no-verify-jwt`) and `route`.
 - **RV-aware routing:** add your rigs under Account → My RVs (height, width, length, weight, propane). Plan a trip and Route several then avoid low clearances and weight limits, and warn about tunnels that ban propane. If the RV-aware router is unavailable the app says the limits weren't applied.
 - **Paid map provider (off until configured):** search and routing go through new `geocode`/`route` Edge Functions using Stadia Maps, falling back to the free OpenStreetMap services. Admins get a Map & routing health panel (calls, errors, fallbacks, latency, credits).
 - **Dependencies:** Vite 8.4.4, oxlint 1.98, @types/react 19.3.4, supabase-js 2.120.1, TypeScript 7.1, @capacitor/geolocation 9.0.1 (#61–#66).
