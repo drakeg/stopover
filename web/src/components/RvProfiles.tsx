@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  deleteRvProfile, describe, listRvProfiles, routingAlerts, routingStats, saveRvProfile, setDefaultRvProfile, toForm,
+  deleteRvProfile, describe, listRvProfiles, routingAlerts, routingStats, saveRvProfile, sendTestAlert, setDefaultRvProfile, toForm,
   type RoutingStat, type RvForm, type RvProfile,
 } from '../lib/rv'
 
@@ -112,8 +112,20 @@ export function RoutingMonitor() {
   const [hours, setHours] = useState(24)
   const [stats, setStats] = useState<RoutingStat[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  useEffect(() => { setStats(null); routingStats(hours).then(setStats).catch((e) => setErr(e.message)) }, [hours])
-  const alerts = stats ? routingAlerts(stats) : []
+  const [alerts, setAlerts] = useState<string[]>([])
+  const [test, setTest] = useState<'idle' | 'busy' | 'sent'>('idle')
+  useEffect(() => {
+    let current = true
+    setStats(null); setAlerts([]); setErr(null)
+    const fail = (e: Error) => { if (current) setErr(e.message) }
+    routingStats(hours).then((s) => { if (current) setStats(s) }).catch(fail)
+    routingAlerts(hours).then((a) => { if (current) setAlerts(a) }).catch(fail)
+    return () => { current = false }
+  }, [hours])
+  async function sendTest() {
+    setTest('busy'); setErr(null)
+    try { await sendTestAlert(); setTest('sent') } catch (e) { setErr((e as Error).message); setTest('idle') }
+  }
   const credits = stats?.reduce((a, s) => a + Number(s.credits), 0) ?? 0
   return (
     <section className="card stack">
@@ -142,6 +154,12 @@ export function RoutingMonitor() {
         </table>
       )}
       {stats && <p className="muted small">Stadia credits used: {credits.toLocaleString()}</p>}
+      <p className="muted small">
+        Checked every 15 minutes over the last 24 hours. Admins get a 🔔 notification when a warning starts and once a day while it lasts,
+        plus an alert on each device with alerts on (Account → Alerts on this device) and an email once email is set up.
+      </p>
+      <button className="btn" disabled={test === 'busy'} onClick={sendTest}>{test === 'busy' ? 'Sending…' : 'Send me a test alert'}</button>
+      {test === 'sent' && <p className="ok small" role="status">Test requested. Check 🔔 and your devices.</p>}
     </section>
   )
 }

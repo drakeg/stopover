@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 
-export type NotificationKind = 'review_reply' | 'business_verified' | 'business_rejected' | 'claim_pending' | 'report_new'
+export type NotificationKind = 'review_reply' | 'business_verified' | 'business_rejected' | 'claim_pending' | 'report_new' | 'routing_alert'
 
 export type AppNotification = {
   id: string
@@ -14,7 +14,7 @@ export type AppNotification = {
 
 /** Where tapping a notification should take you. */
 export function notificationTarget(kind: NotificationKind): 'account' | 'moderation' | null {
-  if (kind === 'claim_pending' || kind === 'report_new') return 'moderation'
+  if (kind === 'claim_pending' || kind === 'report_new' || kind === 'routing_alert') return 'moderation'
   if (kind === 'business_verified' || kind === 'business_rejected') return 'account'
   return null
 }
