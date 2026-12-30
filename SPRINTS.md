@@ -81,16 +81,17 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 - [x] Routing monitoring: `routing_calls` log, admin-only `routing_stats()`, Moderation → Map & routing health with alert thresholds
 - [ ] Stadia Standard plan + `STADIA_API_KEY` secret — **needs the owner's Stadia account**
 - [x] Admin screen and off-app alerts → Sprint 14
-- [ ] Deploy the `geocode` and `route` Edge Functions (not deployed as of Dec 25; the app uses the free services until then)
+- [x] Deploy the `geocode` and `route` Edge Functions (Dec 29)
 **Acceptance:** With no key the app behaves exactly as before; with a key, routes honour the RV's limits and calls appear in the health panel; RLS test passes against the live project.
 
-### Sprint 14 — Routing operations (Dec 25) — in review
+### Sprint 14 — Routing operations (Dec 25) — merged, live Dec 29
 **Goal:** Keep the propane list trustworthy without SQL, and hear about routing trouble without opening the app.
 - [x] Moderation → Propane restrictions: add, edit, verify, turn off, delete; verifying needs a source, edits clear it
 - [x] Routing health alerts to admins (🔔, web push, email) from a 15-minute job, with daily reminders and no repeats for flapping
 - [x] Fallback warning ignores periods when the paid provider is off (it would have fired constantly)
 - [x] `private.prune_routing_calls()` scheduled daily; cron log pruned too
 - [x] `route` checks restrictions up to the largest allowed reach (20 km) from the route
-- [ ] Apply the migration; deploy `admin-email` and `route`
+- [x] Migration applied and `admin-email` / `route` deployed Dec 29, after `routing_ops_rls.sql` passed on the live project in a rolled-back transaction; three jobs active in `cron.job`
+- [ ] Owner check in the app: verify a restriction, and *Send me a test alert* arrives on a phone
 - [ ] Email delivery — **needs a Resend account and sending domain**
 **Acceptance:** An admin can verify a restriction end-to-end in the app; *Send me a test alert* arrives on a phone; three jobs show in `cron.job`; `supabase/tests/routing_ops_rls.sql` passes on the live project.
