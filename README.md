@@ -232,7 +232,8 @@ Account — use these URLs for Google sign-in branding and app store listings. T
 
 Supabase pauses free-plan projects after about a week without activity (the app then can't sign in or load places).
 `.github/workflows/keepalive.yml` makes one tiny read every 3 days to prevent that, and fails loudly if the database
-doesn't answer. If it's ever paused anyway: Supabase dashboard → the project → **Restore**. A paid Supabase plan never pauses.
+doesn't answer (it can't wake a project that is already paused). If it's ever paused anyway: Supabase dashboard → the project → **Restore**.
+The free plan allows two active projects per owner, so a restore is refused until another one is paused. A paid Supabase plan never pauses.
 
 ## Before opening it to the public
 
