@@ -1,6 +1,7 @@
 import { lineString, point } from '@turf/helpers'
 import nearestPointOnLine from '@turf/nearest-point-on-line'
-import { supabase, type Place } from './supabase'
+import { api } from './api'
+import type { Place } from './data'
 import type { LatLng } from './geo'
 
 export type Hookups = 'none' | 'water-electric' | '30a' | '50a' | 'full'
@@ -52,7 +53,7 @@ export type AdminBusiness = {
 }
 
 const rpc = async <T,>(fn: string, args?: Record<string, unknown>): Promise<T> => {
-  const { data, error } = await supabase.rpc(fn, args)
+  const { data, error } = await api.rpc(fn, args)
   if (error) throw new Error(error.message)
   return data as T
 }
@@ -78,7 +79,7 @@ export async function businessAt(p: Pick<Place, 'lat' | 'lng' | 'name' | 'osm_id
 }
 
 export async function myBusinesses(): Promise<MyBusiness[]> {
-  const { data, error } = await supabase.from('businesses').select('*').order('created_at', { ascending: false })
+  const { data, error } = await api.from('businesses').select('*').order('created_at', { ascending: false })
   if (error) throw new Error(error.message)
   return data as MyBusiness[]
 }
@@ -88,7 +89,7 @@ export type ClaimInput = { claimant_role: string; claim_note: string; website: s
 export async function claimBusiness(place: Place, input: ClaimInput): Promise<MyBusiness> {
   if (place.approximate) throw new Error('Fix this place’s pin to the exact spot before claiming it.')
   const edits = cleanEdits({ name: place.name, category: place.category, website: input.website, phone: input.phone })
-  const { data, error } = await supabase.from('businesses').insert({
+  const { data, error } = await api.from('businesses').insert({
     ...edits,
     name: place.name, lat: place.lat, lng: place.lng, osm_id: place.osm_id,
     claimant_role: input.claimant_role.trim() || null, claim_note: input.claim_note.trim() || null,
@@ -101,13 +102,13 @@ export async function claimBusiness(place: Place, input: ClaimInput): Promise<My
 }
 
 export async function updateBusiness(id: string, edits: BusinessEdits): Promise<MyBusiness> {
-  const { data, error } = await supabase.from('businesses').update(cleanEdits(edits)).eq('id', id).select().single()
+  const { data, error } = await api.from('businesses').update(cleanEdits(edits)).eq('id', id).select().single()
   if (error) throw new Error(error.message)
   return data as MyBusiness
 }
 
 export async function deleteBusiness(id: string) {
-  const { error } = await supabase.from('businesses').delete().eq('id', id)
+  const { error } = await api.from('businesses').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
 

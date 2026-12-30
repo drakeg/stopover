@@ -1,24 +1,22 @@
-# Local testing image for Stopover's web app (production is GitHub Pages).
-#   docker compose up            → dev server with hot reload, reachable on your LAN at :5173
-#   docker compose --profile preview up preview → production build served at :4173
+# Stopover's web app and server in one image.
+#   docker compose up                           → dev server with hot reload, reachable on your LAN at :5173
+#   docker compose --profile preview up preview → production build at :4173 (also how to self-host it)
 FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-# Routing helpers shared with the Edge Functions; the app imports ../../../supabase/functions/_shared
-FROM deps AS withshared
-COPY --from=shared . /supabase/functions/_shared
-
-FROM withshared AS dev
+FROM deps AS dev
 COPY . .
 EXPOSE 5173
 CMD ["npm", "run", "dev:lan"]
 
-FROM withshared AS build
+FROM deps AS build
 COPY . .
-RUN npm run build
+RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM build AS preview
+ENV PORT=4173
 EXPOSE 4173
-CMD ["npx", "vite", "preview", "--host", "0.0.0.0", "--port", "4173", "--strictPort"]
+USER node
+CMD ["node", "server/index.js"]

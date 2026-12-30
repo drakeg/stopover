@@ -1,4 +1,4 @@
-import type { NewPlace, Place } from './supabase'
+import type { NewPlace, Place } from './data'
 import { findDuplicates } from './duplicates'
 
 /** One row from a Google Takeout file, before we know whether it can be saved. */

@@ -35,6 +35,39 @@ jobs:
       - name: Security audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
 
+  database:
+    name: Database and API
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: New install, conversion from Supabase Auth, row-level security
+        run: npm run test:db
+      - name: API, end to end
+        run: createdb api_test && npm run test:api
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/api_test
+
   standards:
     name: Repository standards
     runs-on: ubuntu-latest
@@ -68,6 +101,7 @@ jobs:
               if curl -fsS "http://localhost:$port/" | grep -q '<div id="root">'; then ok=1; break; fi
               sleep 2
             done
+            curl -fsS "http://localhost:$port/api/health" || ok=
             [ -n "$ok" ] && echo "✓ app served on :$port" || { echo "::error::nothing on :$port"; docker compose --profile preview logs; exit 1; }
           done
       - if: always()

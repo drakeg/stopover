@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { directionsUrl } from '../lib/geo'
 import { stars, type Summary } from '../lib/reviews'
-import type { Place } from '../lib/supabase'
+import type { Place } from '../lib/data'
 import { MapView } from './MapView'
 import { StarSummary } from './Reviews'
 

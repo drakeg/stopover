@@ -1,7 +1,7 @@
-import { supabase } from './supabase'
+import { api } from './api'
 import {
   feetToMeters, metersToFeet, poundsToTonnes, tonnesToPounds, validateVehicle, type Vehicle,
-} from '../../../supabase/functions/_shared/routing.ts'
+} from '../../shared/routing.js'
 
 export type RvProfile = {
   id: string; name: string; height_m: number; width_m: number; length_m: number; weight_t: number
@@ -38,7 +38,7 @@ export const describe = (p: RvProfile) => {
 }
 
 export async function listRvProfiles(): Promise<RvProfile[]> {
-  const { data, error } = await supabase.from('rv_profiles').select('*').order('created_at')
+  const { data, error } = await api.from('rv_profiles').select('*').order('created_at')
   if (error) throw error
   return data as RvProfile[]
 }
@@ -47,21 +47,21 @@ export async function saveRvProfile(f: RvForm, id?: string): Promise<void> {
   const { row, err } = fromForm(f)
   if (err) throw new Error(err)
   const { error } = id
-    ? await supabase.from('rv_profiles').update(row).eq('id', id)
-    : await supabase.from('rv_profiles').insert(row)
+    ? await api.from('rv_profiles').update(row).eq('id', id)
+    : await api.from('rv_profiles').insert(row)
   if (error) throw error
 }
 
 export async function deleteRvProfile(id: string): Promise<void> {
-  const { error } = await supabase.from('rv_profiles').delete().eq('id', id)
+  const { error } = await api.from('rv_profiles').delete().eq('id', id)
   if (error) throw error
 }
 
 /** Makes one profile the default (the unique index allows one per user, so clear first). */
 export async function setDefaultRvProfile(id: string): Promise<void> {
-  const { error: e1 } = await supabase.from('rv_profiles').update({ is_default: false }).eq('is_default', true)
+  const { error: e1 } = await api.from('rv_profiles').update({ is_default: false }).eq('is_default', true)
   if (e1) throw e1
-  const { error } = await supabase.from('rv_profiles').update({ is_default: true }).eq('id', id)
+  const { error } = await api.from('rv_profiles').update({ is_default: true }).eq('id', id)
   if (error) throw error
 }
 
@@ -71,20 +71,20 @@ export type RoutingStat = {
 }
 
 export async function routingStats(hours = 24): Promise<RoutingStat[]> {
-  const { data, error } = await supabase.rpc('routing_stats', { hours })
+  const { data, error } = await api.rpc('routing_stats', { hours })
   if (error) throw error
   return data as RoutingStat[]
 }
 
 /** Health warnings. Thresholds live in the database (private.routing_health), shared with the alerts job. */
 export async function routingAlerts(hours = 24): Promise<string[]> {
-  const { data, error } = await supabase.rpc('routing_alerts', { hours })
+  const { data, error } = await api.rpc('routing_alerts', { hours })
   if (error) throw error
   return data as string[]
 }
 
 /** Sends this admin a test alert: inbox, devices with alerts on, and email when it's set up. */
 export async function sendTestAlert(): Promise<void> {
-  const { error } = await supabase.rpc('admin_test_alert')
+  const { error } = await api.rpc('admin_test_alert')
   if (error) throw error
 }

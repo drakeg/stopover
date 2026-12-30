@@ -1,8 +1,5 @@
 import { Capacitor } from '@capacitor/core'
-import { supabase } from './supabase'
-
-/** Public half of the VAPID key pair (the private half is in Supabase Vault). */
-export const VAPID_PUBLIC_KEY = 'BBzVq7G_-hrPHMogvgWiT5_BZPKpJuI-05nN9LRvkpf2W8N6XXvmdjVdU2Uh0t47G0IjT_0YzOJ8QtRZkGLLaYI'
+import { api, call } from './api'
 
 export type PushState = 'unsupported' | 'needs-install' | 'blocked' | 'off' | 'on'
 
@@ -40,10 +37,13 @@ export async function enablePush(): Promise<PushState> {
   if (perm !== 'granted') return perm === 'denied' ? 'blocked' : 'off'
   const reg = await registration()
   await navigator.serviceWorker.ready
+  // The server makes and keeps the signing key; browsers only need the public half.
+  const { data, error: keyError } = await call<{ key: string }>('push-key')
+  if (keyError) throw new Error(keyError.message)
   const sub = (await reg.pushManager.getSubscription())
-    ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(VAPID_PUBLIC_KEY) }))
+    ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(data.key) }))
   const json = sub.toJSON()
-  const { error } = await supabase.rpc('save_push_subscription', {
+  const { error } = await api.rpc('save_push_subscription', {
     p_endpoint: sub.endpoint, p_p256dh: json.keys?.p256dh, p_auth: json.keys?.auth, p_user_agent: navigator.userAgent,
   })
   if (error) throw new Error(error.message)
@@ -54,7 +54,7 @@ export async function disablePush(): Promise<PushState> {
   const reg = await registration()
   const sub = await reg.pushManager.getSubscription()
   if (sub) {
-    await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
+    await api.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
     await sub.unsubscribe()
   }
   return 'off'

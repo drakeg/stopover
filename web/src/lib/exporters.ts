@@ -1,4 +1,4 @@
-import type { Place } from './supabase'
+import type { Place } from './data'
 
 const xml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')

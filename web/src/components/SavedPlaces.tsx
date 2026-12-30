@@ -4,7 +4,7 @@ import {
   categoryOptions, EMPTY_QUERY, queryPlaces, regionKey, regionName, regionOptions,
   type PlaceQuery, type SortKey, type Status,
 } from '../lib/placeQuery'
-import type { NewPlace, Place } from '../lib/supabase'
+import type { NewPlace, Place } from '../lib/data'
 import { ImportGoogle } from './ImportGoogle'
 
 const fmtDate = (iso: string | null) =>

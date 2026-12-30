@@ -78,12 +78,12 @@ function Privacy() {
       <h2>Services we use</h2>
       <p>To make the app work, some information is sent to these providers:</p>
       <ul>
-        <li><strong>Supabase</strong> stores your account and data (servers in the United States).</li>
+        <li><strong>Supabase</strong> stores the database (servers in the United States). Stopover runs its own sign-in; passwords are stored only as one-way hashes.</li>
         <li><strong>OpenStreetMap services</strong> (Nominatim, Photon, Overpass, map tiles) and the <strong>OSRM</strong> routing
           service receive the searches you type and the coordinates needed to look up places, nearby attractions and driving
           routes. They don’t receive your name or email.</li>
         <li><strong>Google Maps or Apple Maps</strong> receive the route or place when you choose to open one there.</li>
-        <li><strong>GitHub Pages</strong> hosts the website and may log basic visit information such as IP address.</li>
+        <li><strong>Vercel</strong> hosts the website and its server, and may log basic visit information such as IP address.</li>
       </ul>
       <p>We don’t sell your information, show ads, or use advertising trackers.</p>
 

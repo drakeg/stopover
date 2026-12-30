@@ -6,7 +6,7 @@ import {
   type FeaturedStop, type Hookups, type MyBusiness,
 } from '../lib/businesses'
 import { directionsUrl, formatMiles, type LatLng } from '../lib/geo'
-import type { Place } from '../lib/supabase'
+import type { Place } from '../lib/data'
 import { CONTACT_URL } from './Legal'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))

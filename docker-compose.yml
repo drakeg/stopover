@@ -1,25 +1,40 @@
-# Local test environment. Uses the hosted Supabase project (publishable key is built in),
-# so there's nothing else to run. Ports bind on all interfaces: open http://<this-computer's-LAN-IP>:5173
-# on a phone on the same Wi-Fi.
+# The whole app on one machine: Postgres, the server and the site. The database starts empty, so
+# the first visit asks you to create the admin account. Ports bind on all interfaces: open
+# http://<this-computer's-LAN-IP>:5173 on a phone on the same Wi-Fi.
+x-database: &database
+  DATABASE_URL: postgres://postgres:postgres@db:5432/stopover
+
 services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres # reachable only from the other containers
+      POSTGRES_DB: stopover
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "stopover"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   web:
     build:
       context: ./web
       target: dev
-      additional_contexts:
-        shared: ./supabase/functions/_shared
+    depends_on: { db: { condition: service_healthy } }
     ports:
       - "5173:5173"
     volumes:
       - ./web:/app
-      - ./supabase/functions/_shared:/supabase/functions/_shared:ro
-      - /app/node_modules        # keep the container's own node_modules
+      - /app/node_modules # keep the container's own node_modules
     environment:
-      - CHOKIDAR_USEPOLLING=true # reliable hot reload on mounted folders (macOS)
+      <<: *database
+      CHOKIDAR_USEPOLLING: "true" # reliable hot reload on mounted folders (macOS)
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5173/"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5173/api/health"]
       interval: 10s
-      timeout: 3s
+      timeout: 5s
       retries: 6
 
   preview:
@@ -27,7 +42,10 @@ services:
     build:
       context: ./web
       target: preview
-      additional_contexts:
-        shared: ./supabase/functions/_shared
+    depends_on: { db: { condition: service_healthy } }
     ports:
       - "4173:4173"
+    environment: *database
+
+volumes:
+  db:

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { parseGoogleExport, planImport, MAX_IMPORT, type ImportPlan } from '../lib/googleImport'
-import type { NewPlace, Place } from '../lib/supabase'
+import type { NewPlace, Place } from '../lib/data'
 
 const s = (n: number) => (n === 1 ? '' : 's')
 

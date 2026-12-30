@@ -1,6 +1,6 @@
 import type { DuplicateHit } from '../lib/duplicates'
 import type { List } from '../lib/lists'
-import type { Place } from '../lib/supabase'
+import type { Place } from '../lib/data'
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '')
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { directionsUrl, mergeResults, tripLinks, parseCoordinates, stopsAlongRoute } from './geo'
-import type { Place } from './supabase'
+import type { Place } from './data'
 
 const place = (name: string, lat: number, lng: number, visited = false): Place => ({
   id: name, user_id: 'u', name, lat, lng, visited,

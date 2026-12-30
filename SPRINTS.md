@@ -95,3 +95,12 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 - [ ] Owner check in the app: verify a restriction, and *Send me a test alert* arrives on a phone
 - [ ] Email delivery — **needs a Resend account and sending domain**
 **Acceptance:** An admin can verify a restriction end-to-end in the app; *Send me a test alert* arrives on a phone; three jobs show in `cron.job`; `supabase/tests/routing_ops_rls.sql` passes on the live project.
+
+### Sprint 15 — Own authentication (Dec 30) — in review
+**Goal:** No vendor's sign-in, and nothing that ties Stopover to one database host.
+- [x] Own accounts and API (`web/server`), from madmallard-auth-starter
+- [x] Edge Functions, Realtime, Vault, `pg_net` and `pg_cron` replaced by the server
+- [x] First-run admin setup on new installs
+- [x] In-place conversion that keeps accounts, passwords and data, tested on a copy of the live schema
+- [ ] Live cutover — **needs the owner's OK and a backup** ([docs/CUTOVER.md](docs/CUTOVER.md))
+**Acceptance:** Both existing accounts sign in with their old passwords and see their lists; a new install needs only `DATABASE_URL`.

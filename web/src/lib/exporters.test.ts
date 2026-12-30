@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { placesToCsv, placesToGpx } from './exporters'
-import type { Place } from './supabase'
+import type { Place } from './data'
 
 const p: Place = {
   id: '1', user_id: 'u', name: 'Rock & Roll <Museum>', near: 'I-40 exit 356', category: 'Museum',

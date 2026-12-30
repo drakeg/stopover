@@ -1,6 +1,6 @@
 # Releases and versioning
 
-Stopover uses [Semantic Versioning](https://semver.org/). Until `v1.0.0` (public launch with paying customers and app-store builds) versions are `v0.x.y`: **minor** for new features, **patch** for fixes. Every merge to `main` deploys to GitHub Pages; a **release** is a tagged, documented checkpoint — not every merge.
+Stopover uses [Semantic Versioning](https://semver.org/). Until `v1.0.0` (public launch with paying customers and app-store builds) versions are `v0.x.y`: **minor** for new features, **patch** for fixes. Every merge to `main` deploys to Vercel; a **release** is a tagged, documented checkpoint — not every merge.
 
 **Release checklist:** CI green on `main`; database migrations applied and RLS-tested; deployed site checked; README badges verified; SPRINTS/BACKLOG updated; notes below written; then push tag `vX.Y.Z` **or** run Actions → Release with the version — the workflow publishes the GitHub release with these notes. Security fixes may get an expedited patch release.
 
@@ -8,6 +8,10 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 ## Unreleased
 
+- **Breaking: own sign-in and server.** Stopover no longer uses Supabase Auth, Edge Functions, Realtime, Vault or `pg_cron`. It needs a host that runs its server, plus any PostgreSQL 15+. Existing accounts keep their passwords and sign in once more. Do [docs/CUTOVER.md](docs/CUTOVER.md) before relying on this release: merging alone changes nothing live.
+- **New installs** ask the first visitor to create the admin account.
+- **Changing your email or password** now asks for your current password, and a password change signs out your other devices.
+- **Migration:** `20261230200000_own_server.sql`, applied by the server.
 - **Propane restrictions (admins):** add, edit, verify and turn off tunnels, bridges and roads that limit propane, under Moderation. No more SQL.
 - **Routing health alerts (admins):** a 🔔 notification and device alert when search or routing has trouble, plus email once a provider is set. Old call logs are now pruned daily.
 - **Migration:** `20261225170000_routing_ops.sql` (enables `pg_cron`; applied Dec 29 2026 as production version `20261230045628`; tests in `supabase/tests/routing_ops_rls.sql` passed on the live project first). Edge Functions `geocode`, `route` and `admin-email` (no JWT check) deployed Dec 29 2026.

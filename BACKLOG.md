@@ -13,8 +13,8 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P2 | Moderator can hide an owner reply; reports cover review + reply | Moderation completeness | Sprint 10 | Done (#29) |
 | P1 | Owner replies to reviews | Businesses expect it | Sprint 10 | Done (#28) |
 | P1 | Email/web-push notifications (messages, plans, reports, replies) | Messages and reports go unseen today | Sprint 11 | In progress: message alert (#41), in-app inbox (#46), web push (#49) done; email needs a provider |
-| P1 | Custom SMTP + support email address | Supabase built-in email is rate-limited; legal pages need contact | Sprint 12 | Blocked: needs email provider/address |
-| P1 | Paid geocoding/places provider via Edge Function | Free OSM services aren't for public apps | Sprint 13 | Built: Stadia behind `geocode`/`route` Edge Functions with OSRM/OSM fallback, per-user rate limit. Stadia terms checked: storing geocodes needs Standard plan+. Waiting on the key |
+| P1 | SMTP + support email address | Password-reset email needs `SMTP_URL`; legal pages need contact | Sprint 12 | Blocked: needs email provider/address |
+| P1 | Paid geocoding/places provider via the server | Free OSM services aren't for public apps | Sprint 13 | Built: Stadia behind the server's `geocode`/`route` with OSRM/OSM fallback, per-user rate limit. Stadia terms checked: storing geocodes needs Standard plan+. Waiting on the key |
 | P1 | Business-facing landing page + outreach via the founder's RV YouTube channel | Distribution to both sides | Sprint 12 | Landing page done (#50); outreach planned |
 | P1 | Choose a license | Repo is public | — | Done: MIT (#33) |
 | P2 | Report button on check-in notes | Completes moderation coverage | Sprint 8 follow-up | Done (migration applied Dec 5 2026) |
@@ -23,7 +23,7 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P2 | Photos on places and reviews | Richer listings | — | Backlog |
 | P2 | Import Google Maps saved lists | Faster onboarding | Sprint 12 | Done (Takeout CSV/JSON; list rows without pins must be added by search) |
 | P2 | App-store releases (iOS/Android) | Discoverability, push notifications | Sprint 12 | Backlog |
-| P2 | Leaked-password protection (Supabase paid plan) | Advisor warning | — | Backlog |
+| P2 | Leaked-password check at sign-up and password change | Was a paid Supabase feature; now ours to add | — | Backlog |
 
 ## Commercial notes
 

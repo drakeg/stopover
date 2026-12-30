@@ -13,18 +13,25 @@
     "cap:sync": "npm run build && cap sync",
     "ios": "npm run cap:sync && cap open ios",
     "android": "npm run cap:sync && cap open android",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "start": "node server/index.js",
+    "reset-link": "node server/reset-link.js",
+    "test:api": "node --test --test-concurrency=1 \"server/**/*.test.js\"",
+    "test:db": "db/tests/run.sh"
   },
   "dependencies": {
     "@capacitor/core": "^9.0.0",
     "@capacitor/geolocation": "^9.0.0",
-    "@supabase/supabase-js": "^2.118.0",
     "@turf/helpers": "^7.5.1",
     "@turf/nearest-point-on-line": "^7.5.1",
+    "bcryptjs": "^3.0.3",
     "leaflet": "^1.9.4",
+    "nodemailer": "^11.4.1",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-leaflet": "^5.0.0"
+    "react-leaflet": "^5.0.0",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@capacitor/android": "^9.0.0",
@@ -42,5 +49,8 @@
   },
   "overrides": {
     "tar": "^8.2.3"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

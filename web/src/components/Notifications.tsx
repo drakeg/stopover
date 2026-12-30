@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { whileVisible } from '../lib/api'
 import { disablePush, enablePush, pushState, type PushState } from '../lib/push'
 import { ago, markRead, myNotifications, notificationTarget, unreadCount, type AppNotification } from '../lib/notifications'
 
@@ -12,12 +12,7 @@ export function NotificationBell({ userId, onOpen }: { userId: string; onOpen: (
 
   useEffect(() => {
     load()
-    const ch = supabase
-      .channel(`notifications-${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, load)
-      .subscribe()
-    const t = setInterval(load, 120000)
-    return () => { supabase.removeChannel(ch); clearInterval(t) }
+    return whileVisible(60, load)
   }, [userId, load])
 
   useEffect(() => {

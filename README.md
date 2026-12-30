@@ -1,13 +1,13 @@
 # Stopover
 
 <!-- madmallard-badges:start -->
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-2496ED?logo=docker&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-2496ED?logo=docker&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
 [![ci](https://github.com/drakeg/stopover/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/stopover/actions/workflows/ci.yml) [![deploy](https://github.com/drakeg/stopover/actions/workflows/deploy.yml/badge.svg)](https://github.com/drakeg/stopover/actions/workflows/deploy.yml) [![keepalive](https://github.com/drakeg/stopover/actions/workflows/keepalive.yml/badge.svg)](https://github.com/drakeg/stopover/actions/workflows/keepalive.yml) [![release](https://github.com/drakeg/stopover/actions/workflows/release.yml/badge.svg)](https://github.com/drakeg/stopover/actions/workflows/release.yml) [![License](https://img.shields.io/github/license/drakeg/stopover)](https://github.com/drakeg/stopover/blob/HEAD/LICENSE) [![Issues](https://img.shields.io/github/issues/drakeg/stopover)](https://github.com/drakeg/stopover/issues) [![Pull requests](https://img.shields.io/github/issues-pr/drakeg/stopover)](https://github.com/drakeg/stopover/pulls)
 <!-- madmallard-badges:end -->
 
 <!-- stopover-badges: project-specific, maintained by hand (see AGENTS.md) -->
-![React](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/react?filename=web%2Fpackage.json&label=React&logo=react&logoColor=white&color=149eca) ![TypeScript](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/dev/typescript?filename=web%2Fpackage.json&label=TypeScript&logo=typescript&logoColor=white&color=3178c6) ![Vite](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/dev/vite?filename=web%2Fpackage.json&label=Vite&logo=vite&logoColor=white&color=646cff) ![Supabase%20JS](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/@supabase/supabase-js?filename=web%2Fpackage.json&label=Supabase%20JS&logo=supabase&logoColor=white&color=3ecf8e) ![Leaflet](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/leaflet?filename=web%2Fpackage.json&label=Leaflet&logo=leaflet&logoColor=white&color=199900) ![Capacitor](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/@capacitor/core?filename=web%2Fpackage.json&label=Capacitor&logo=capacitor&logoColor=white&color=119eff) ![Vitest](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/dev/vitest?filename=web%2Fpackage.json&label=Vitest&logo=vitest&logoColor=white&color=6e9f18) ![Node.js 26](https://img.shields.io/badge/Node.js-26-5fa04e?logo=nodedotjs&logoColor=white) ![PostgreSQL RLS](https://img.shields.io/badge/PostgreSQL-row--level%20security-4169e1?logo=postgresql&logoColor=white)
+![React](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/react?filename=web%2Fpackage.json&label=React&logo=react&logoColor=white&color=149eca) ![TypeScript](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/dev/typescript?filename=web%2Fpackage.json&label=TypeScript&logo=typescript&logoColor=white&color=3178c6) ![Vite](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/dev/vite?filename=web%2Fpackage.json&label=Vite&logo=vite&logoColor=white&color=646cff) ![Leaflet](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/leaflet?filename=web%2Fpackage.json&label=Leaflet&logo=leaflet&logoColor=white&color=199900) ![Capacitor](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/@capacitor/core?filename=web%2Fpackage.json&label=Capacitor&logo=capacitor&logoColor=white&color=119eff) ![Vitest](https://img.shields.io/github/package-json/dependency-version/drakeg/stopover/dev/vitest?filename=web%2Fpackage.json&label=Vitest&logo=vitest&logoColor=white&color=6e9f18) ![Node.js 26](https://img.shields.io/badge/Node.js-26-5fa04e?logo=nodedotjs&logoColor=white) ![PostgreSQL RLS](https://img.shields.io/badge/PostgreSQL-row--level%20security-4169e1?logo=postgresql&logoColor=white)
 
 [![Release](https://img.shields.io/github/v/release/drakeg/stopover?include_prereleases&sort=semver&logo=github)](https://github.com/drakeg/stopover/releases) [![Website](https://img.shields.io/website?url=https%3A%2F%2Fdrakeg.github.io%2Fstopover%2F&label=drakeg.github.io%2Fstopover)](https://drakeg.github.io/stopover/) [![Renovate](https://img.shields.io/badge/dependencies-Renovate-1a1f6c?logo=renovatebot&logoColor=white)](https://github.com/drakeg/stopover/pulls?q=author%3Aapp%2Frenovate) [![Last commit](https://img.shields.io/github/last-commit/drakeg/stopover)](https://github.com/drakeg/stopover/commits/main) [![Commit activity](https://img.shields.io/github/commit-activity/m/drakeg/stopover)](https://github.com/drakeg/stopover/pulse)
 
@@ -31,8 +31,10 @@ web/                 React + TypeScript app (Vite)
   src/lib/geo.ts       geocoding, routing, and the stops-along-route math
   src/lib/geo.test.ts  tests for the route math
   src/components/      screens
+  server/              the API: accounts, data, maps, push and email
+  db/migrations/       database schema and row-level security
+  shared/              routing helpers used by both
   capacitor.config.ts  native app config
-supabase/migrations/ database schema and row-level security
 ```
 
 ## Run it
@@ -43,27 +45,30 @@ supabase/migrations/ database schema and row-level security
 ```bash
 cd web
 npm install
-npm run dev        # http://localhost:5173
+cp .env.example .env.local   # point DATABASE_URL at any empty PostgreSQL 15+
+npm run dev        # site and API on http://localhost:5173
 npm test
-npm run build      # static site in web/dist
+npm run build && npm start   # production build and API on :3000
 ```
 
-The Supabase URL and publishable key are built in (they're meant to be public; row-level security keeps each account's data private). Override with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `web/.env.local`.
+The database sets itself up on the first request, and the first visit asks you to create the admin account.
 
-## Hosting the website
+## Hosting
 
-**GitHub Pages (set up):** every push to `main` runs the tests, builds, and publishes to **https://drakeg.github.io/stopover/** via `.github/workflows/deploy.yml`. One-time: repo **Settings → Pages → Source: GitHub Actions**.
+The site and its API run together, on any host that runs Node or Docker, with any PostgreSQL 15+. Nothing depends on a login provider.
 
-`web/dist` is a plain static site, so Netlify, Vercel or Cloudflare Pages also work (base directory `web`, build `npm run build`, publish `dist`).
+- **Vercel (free plan works):** import the repo, set **Root Directory** to `web`, add `DATABASE_URL`, deploy, then open the site and create the admin account.
+- **Docker:** `docker compose --profile preview up -d preview` runs the production build and its database on :4173.
 
-After it's live, in the Supabase dashboard → **Authentication → URL Configuration**, set **Site URL** to `https://drakeg.github.io/stopover/` so sign-up confirmation emails link back to it.
+Settings are listed in [`web/.env.example`](web/.env.example). GitHub Pages can't run the API, so the old address only forwards to the new one (`deploy.yml`, once the repository variable `SITE_URL` is set). Moving the live site off Supabase Auth: [docs/CUTOVER.md](docs/CUTOVER.md).
 
 ## Phone apps (Mac)
 
-Needs Xcode (iPhone) and/or Android Studio.
+Needs Xcode (iPhone) and/or Android Studio. The apps open the hosted site, so set its address first.
 
 ```bash
 cd web
+export STOPOVER_URL=https://your-site.example
 npx cap add ios        # once
 npx cap add android    # once
 npm run ios            # build, sync, open in Xcode
@@ -82,19 +87,14 @@ Until then, the website can be installed on a phone from Safari/Chrome → *Add 
 | Job | Service now | Notes |
 |---|---|---|
 | Map tiles | OpenStreetMap | Free; fine for personal use |
-| Search / address lookup | Stadia Maps geocoding via the `geocode` Edge Function; falls back to OSM Photon + Nominatim | Stadia needs `STADIA_API_KEY`; reverse lookup stays on Nominatim (it returns city/state codes) |
-| Driving routes | Stadia Maps (hosted Valhalla) via the `route` Edge Function, RV-aware `truck` costing; falls back to the OSRM demo server | OSRM ignores RV limits — the app says so when that happens |
+| Search / address lookup | Stadia Maps geocoding via the server; falls back to OSM Photon + Nominatim | Stadia needs `STADIA_API_KEY`; reverse lookup stays on Nominatim (it returns city/state codes) |
+| Driving routes | Stadia Maps (hosted Valhalla) via the server, RV-aware `truck` costing; falls back to the OSRM demo server | OSRM ignores RV limits — the app says so when that happens |
 | Drive-time matrix ("Route several") | OSRM public demo server | Free, best-effort, no uptime guarantee |
 | "What's nearby" suggestions | OSM Overpass API (overpass-api.de, kumi.systems fallback) | Free; ~10,000 requests/day guidance; not meant as a public app's backend |
 
-Browser code lives in `web/src/lib/geo.ts` and `MapView.tsx`; the paid provider sits behind `supabase/functions/geocode` and `supabase/functions/route` (shared logic in `supabase/functions/_shared/`), so the key never ships in the app.
+Browser code lives in `web/src/lib/geo.ts` and `MapView.tsx`; the paid provider sits behind `web/server/maps.js` (shared logic in `web/shared/`), so the key never ships in the app.
 
-**Turning on Stadia Maps.** Until the secret is set, both functions answer `{ fallback: true }` and the app uses the free services, so it is safe to deploy first.
-
-```bash
-supabase functions deploy geocode route
-supabase secrets set STADIA_API_KEY=...   # Stadia Maps dashboard → API keys
-```
+**Turning on Stadia Maps.** Set `STADIA_API_KEY` on the server. Until then the app uses the free services.
 
 Stadia's terms allow permanent storage of geocoded results (Stopover saves place coordinates) only on a **Standard plan or higher**; stay on the fallback until then. Calls are signed-in only and rate limited per user (30 searches / 20 routes a minute).
 
@@ -102,16 +102,11 @@ Stadia's terms allow permanent storage of geocoded results (Stopover saves place
 
 Admins add, edit, verify, turn off and delete them under Moderation → **Propane restrictions**. A row needs a source link before it can be verified, and changing its place, reach, rule or source sends it back to “To check”.
 
-**Monitoring.** Each function call is logged to `routing_calls` (latency, status, provider, fallback, credits). Admins see calls, errors, fallback rate, p50/p95 latency and credits under Moderation → Map & routing health, with warnings above 5% errors, 20% fallbacks or 3 s p95 (10+ calls; fallbacks count only against calls that tried the paid provider, so nothing fires while Stadia is off). The thresholds live in one place, `private.routing_health`.
+**Monitoring.** Each search and route is logged to `routing_calls` (latency, status, provider, fallback, credits). Admins see calls, errors, fallback rate, p50/p95 latency and credits under Moderation → Map & routing health, with warnings above 5% errors, 20% fallbacks or 3 s p95 (10+ calls; fallbacks count only against calls that tried the paid provider, so nothing fires while Stadia is off). The thresholds live in one place, `private.routing_health`.
 
-**Off-app alerts.** A `pg_cron` job checks the last 24 hours every 15 minutes. When a warning starts, and once a day while it lasts, every admin gets a 🔔 notification, a web push on devices with alerts on, and an email if email is set up. A warning must stay clear for 6 hours before it counts as new. *Send me a test alert* in the health panel tests the whole path. To turn on email (needs a [Resend](https://resend.com) account and a verified sending domain):
+**Off-app alerts.** The server checks the last 24 hours after searches and routes, at most every 15 minutes. When a warning starts, and once a day while it lasts, every admin gets a 🔔 notification, a web push on devices with alerts on, and an email if email is set up. A warning must stay clear for 6 hours before it counts as new. *Send me a test alert* in the health panel tests the whole path. To turn on email, set `SMTP_URL` and `MAIL_FROM`.
 
-```bash
-supabase functions deploy admin-email --no-verify-jwt   # called by the database with the shared hook secret
-supabase secrets set RESEND_API_KEY=... ALERT_EMAIL_FROM="Stopover <alerts@your-domain>"
-```
-
-**Scheduled jobs** (`select * from cron.job`, UTC): `routing-health` every 15 min; `prune-routing-calls` daily 08:23 (keeps 90 days); `prune-cron-log` daily 08:38 (keeps 14 days).
+The same check deletes routing logs older than 90 days, so nothing needs a scheduler.
 
 ## Adding places on the road
 
@@ -150,7 +145,7 @@ the drive-time server is down. Opens in Google or Apple Maps, split into parts i
   Others only see first name, rig, place, when and an optional note — never live location, last name or email.
 - **Friends**: friend invite links (single-use, 7 days) plus everyone on a shared list with you.
 - **Messages**: you can message someone whose check-in you can see, a friend, or someone who messaged you.
-  Live via Supabase Realtime, unread badge on the Meet up tab, foreground message alert with an inbox shortcut and dismissal, block and report in every conversation.
+  New messages appear within 5 seconds in an open chat and 30 seconds elsewhere, unread badge on the Meet up tab, foreground message alert with an inbox shortcut and dismissal, block and report in every conversation.
   Brakes: 60 messages/hour and 20 new conversations/day per person.
 - **Meet up tab**: messages, your check-ins, friends' plans (here now / coming up), friends and invites.
 - DB: `checkins`, `friendships`, `friend_invites`, `blocks`, `messages`, `reports`; others' check-ins only via
@@ -158,25 +153,25 @@ the drive-time server is down. Opens in Google or Apple Maps, split into parts i
 
 ## Notifications
 
-The 🔔 in the header is an in-app inbox, kept live with Supabase Realtime. Rows in `public.notifications` are written only by the database (triggers and jobs):
+The 🔔 in the header is an in-app inbox, refreshed every minute. Rows in `public.notifications` are written only by the database (triggers and jobs):
 
 - a verified business replied to your review;
 - your business claim was verified or not approved;
-- for admins: a new business claim, a new report, or a map & routing health warning (from a scheduled job).
+- for admins: a new business claim, a new report, or a map & routing health warning (from the routing check).
 
 Tapping one marks it read and opens Account or Moderation. Read notifications are cleaned up after 90 days.
 
 **Alerts (web push).** Account → *Alerts on this device* subscribes the browser (on iPhone/iPad, only once Stopover is added to the Home Screen). How a push travels:
 
 1. Triggers on `notifications` and `messages` call `private.push`.
-2. `private.push` posts through `pg_net` to the `push` Edge Function (`supabase/functions/push`), authenticated with a shared secret.
-3. The function sends standard Web Push to each device the user registered, and removes any that have expired.
+2. `private.push` adds a row to `private.outbox`.
+3. Right after the request that caused it, the server (`web/server/outbox.js`) takes the row and sends standard Web Push to each device the user registered, and removes any that have expired.
 
-Message alerts carry the sender's first name only, never the text. The VAPID private key and the shared hook secret live in Supabase Vault as `push_vapid_private` and `push_hook_secret`. They're created once with `vault.create_secret`, never committed. The public key is in `web/src/lib/push.ts` and the function. Email covers admin routing alerts only, once a provider is set (see *Off-app alerts*); email for travelers is still to do.
+Message alerts carry the sender's first name only, never the text. The server makes its own signing keys the first time someone turns alerts on and keeps them in `private.server_keys`. Email covers admin routing alerts only, once a provider is set (see *Off-app alerts*); email for travelers is still to do.
 
 ## Business listings
 
-Public pitch page for owners: https://drakeg.github.io/stopover/#/business
+Public pitch page for owners: `/#/business`
 
 A campground, diner or attraction can **claim its place**. Open the place and tap **Claim it**. Claims arrive under Account → Moderation → Business claims, where an admin verifies them, ideally by calling the business's publicly listed number. Once verified, a listing:
 
@@ -200,8 +195,8 @@ Places belong to a **list**. Everyone starts with "My places"; you can make more
 - **Share:** Account → Lists → *Create invite link* → send it. Links work once and expire after 7 days.
   The person signs in (or signs up) from the link and sees who invited them before joining; they can bring
   their own saved places along.
-- **Sync:** everyone on a list can add, edit, mark visited and remove places. Changes appear live
-  (Supabase Realtime) and again whenever the app comes back to the foreground.
+- **Sync:** everyone on a list can add, edit, mark visited and remove places. Changes appear within 10 seconds
+  and whenever the app comes back to the foreground.
 - **Owner** can rename the list, remove people and delete the list; others can leave. If the owner deletes
   their account, a shared list passes to the longest-standing member and keeps its places.
 - The switcher at the top of My places changes lists; Edit place can move a place to another list.
@@ -213,11 +208,15 @@ schema); invites go through `invite_info()` / `accept_invite()`; `places.list_id
 
 ## Privacy and terms
 
-Public pages (no sign-in needed) at `…/stopover/#/privacy` and `…/stopover/#/terms`, linked from sign-in, sign-up and
-Account — use these URLs for Google sign-in branding and app store listings. Text lives in `web/src/components/Legal.tsx`
+Public pages (no sign-in needed) at `/#/privacy` and `/#/terms`, linked from sign-in, sign-up and
+Account — use these URLs for app store listings. Text lives in `web/src/components/Legal.tsx`
 (plain-language drafts; have them reviewed, and set a support email in `CONTACT_URL`).
 
 ## Accounts
+
+Sign-in is Stopover's own code (`web/server/api.js`, from [madmallard-auth-starter](https://github.com/drakeg/madmallard-auth-starter)): scrypt passwords, HttpOnly cookie sessions, one-time emailed links and attempt limits. Changing your email or password asks for your current password.
+
+Forgot-password emails need `SMTP_URL`. Without it, make someone a one-time link with `DATABASE_URL=… npm run reset-link -- them@example.com https://your-site.example`.
 
 - Sign up (optional name), sign in, **forgot password** → email link → choose a new password
 - **Account page** (gear button, top right): name, change email (confirmed by email), change password,
@@ -237,18 +236,13 @@ The free plan allows two active projects per owner, so a restore is refused unti
 
 ## Before opening it to the public
 
-1. **Email sending.** Supabase's built-in email is for testing and only sends a handful of emails per hour.
-   Set up custom SMTP (Resend, Postmark, Amazon SES…) under **Authentication → Emails → SMTP Settings**,
-   and brand the templates (confirm signup, reset password, change email) on the same page.
-2. **Redirect URLs.** **Authentication → URL Configuration**: Site URL `https://drakeg.github.io/stopover/`
-   and Redirect URL `https://drakeg.github.io/stopover/**` (needed for confirm, reset and email-change links).
-3. **Leaked-password protection.** **Authentication → Sign In / Providers → Email** (may require a paid plan).
-4. **Moderation.** Built in: Report on reviews and conversations; admins (rows in `public.admins`, editable only in the
-   Supabase dashboard/SQL) get Account → Moderation to dismiss reports, hide reviews and suspend accounts. Suspended
+1. **Email sending.** Set `SMTP_URL`, `MAIL_FROM` and `APP_URL`, so addresses are confirmed and people can reset their own password.
+2. **Moderation.** Built in: Report on reviews and conversations; admins (rows in `public.admins`, editable only with
+   SQL) get Account → Moderation to dismiss reports, hide reviews and suspend accounts. Suspended
    accounts keep their lists but can't post reviews, check in or message, and their reviews/check-ins disappear for
    others. Admins also get new reports and business claims in the 🔔 inbox and as device alerts; email delivery is still to do.
-5. **Privacy policy and terms.** Needed for the app stores and good practice; the app stores locations people save.
-6. **Map services.** Move off the free OpenStreetMap search/routing/Overpass servers (see Map services above).
+3. **Privacy policy and terms.** Needed for the app stores and good practice; the app stores locations people save.
+4. **Map services.** Move off the free OpenStreetMap search/routing/Overpass servers (see Map services above).
    Overpass asks that public apps run their own instance or use a paid places API (Google Places Nearby, Mapbox, Foursquare).
 
 ## Ideas for later
