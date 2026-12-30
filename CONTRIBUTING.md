@@ -9,14 +9,14 @@ Contributions — including AI-authored PRs — are welcome. Open an issue descr
 3. Add or update tests and docs for behavior changes.
 4. Run the checks from `web/`:
    ```bash
-   npm ci && npm run lint && npx tsc -b && npm test && npm run build
+   npm ci && npm run lint && npx tsc -b && npm test && npm run build && npm run test:db
    ```
    and from the repo root, with the [standards toolkit](https://github.com/drakeg/madmallard-repository-standards) checked out:
    ```bash
    python3 ../madmallard-repository-standards/scripts/audit.py --repo . --check
    python3 ../madmallard-repository-standards/scripts/badges.py --repo . --mode check
    ```
-5. Database changes: add a new file in `supabase/migrations/` and describe how you tested the row-level security (see [AGENTS.md](AGENTS.md)).
+5. Database changes: add a new file in `web/db/migrations/` with a test in `web/db/tests/rls/` and describe how you tested the row-level security (see [AGENTS.md](AGENTS.md)).
 6. Open a PR using the template. CI (`ci.yml`) must pass; merge after review.
 
 ## Testing on your phone

@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { api } from './api'
 
 export type AccountStatus = { is_admin: boolean; suspended: boolean; suspended_reason: string | null }
 
@@ -26,7 +26,7 @@ export type Suspended = { user_id: string; name: string; email: string | null; r
 export type ResolveAction = 'dismiss' | 'hide-review' | 'end-checkin' | 'suspend'
 
 const rpc = async <T,>(fn: string, args?: Record<string, unknown>): Promise<T> => {
-  const { data, error } = await supabase.rpc(fn, args)
+  const { data, error } = await api.rpc(fn, args)
   if (error) throw new Error(error.message)
   return data as T
 }

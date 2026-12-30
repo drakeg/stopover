@@ -1,0 +1,17 @@
+[
+  "20261102000000_init.sql",
+  "20261102150000_quick_add_fields.sql",
+  "20261102170000_profiles_and_account_deletion.sql",
+  "20261102173000_places_city_state.sql",
+  "20261103043000_shared_lists.sql",
+  "20261105230000_reviews.sql",
+  "20261106000000_meetups.sql",
+  "20261114060000_moderation.sql",
+  "20261120150000_businesses.sql",
+  "20261120180000_review_replies.sql",
+  "20261202080000_notifications.sql",
+  "20261202090000_web_push.sql",
+  "20261204070000_report_checkins.sql",
+  "20261220000000_routing.sql",
+  "20261225170000_routing_ops.sql"
+]

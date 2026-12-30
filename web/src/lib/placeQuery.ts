@@ -1,4 +1,4 @@
-import type { Place } from './supabase'
+import type { Place } from './data'
 
 export const REGION_NAMES: Record<string, string> = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',

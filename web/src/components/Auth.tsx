@@ -1,17 +1,32 @@
-import { useState } from 'react'
-import { appUrl, supabase } from '../lib/supabase'
+import { useEffect, useRef, useState } from 'react'
+import { api, auth } from '../lib/api'
 import { legalHref, LegalLinks } from './Legal'
 
-type Mode = 'in' | 'up' | 'forgot'
+type Mode = 'in' | 'up' | 'forgot' | 'setup'
 export const MIN_PASSWORD = 8
 
-export function Auth({ notice }: { notice?: string } = {}) {
+export type EmailLink = { kind: 'reset' | 'confirm'; token: string }
+/** Reads /reset#token=… or /confirm#token=… (from an email), then takes the token out of the address bar. */
+let link: EmailLink | null | undefined
+export const emailLinkFromUrl = () => (link === undefined ? (link = readEmailLink()) : link)
+function readEmailLink(): EmailLink | null {
+  const kind = window.location.pathname.replace(/^\/|\/$/g, '')
+  if (kind !== 'reset' && kind !== 'confirm') return null
+  const token = new URLSearchParams(window.location.hash.slice(1)).get('token')
+  history.replaceState(null, '', '/')
+  return token ? { kind, token } : null
+}
+
+export function Auth({ notice, problem }: { notice?: string; problem?: string | null } = {}) {
   const [mode, setMode] = useState<Mode>('in')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
+  const [msg, setMsg] = useState<{ kind: 'error' | 'ok'; text: string } | null>(problem ? { kind: 'error', text: problem } : null)
+
+  // A new install has no admin yet: whoever set it up creates that account first.
+  useEffect(() => { api.rpc('admin_exists').then(({ data }) => { if (data === false) setMode('setup') }) }, [])
 
   function switchTo(m: Mode) {
     setMode(m)
@@ -22,32 +37,18 @@ export function Auth({ notice }: { notice?: string } = {}) {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
-    try {
-      if (mode === 'in') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) throw error
-      } else if (mode === 'up') {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: appUrl(), data: name.trim() ? { display_name: name.trim() } : undefined },
-        })
-        if (error) throw error
-        if (!data.session) setMsg({ kind: 'ok', text: 'Almost there — check your email and tap the link to confirm your account.' })
-      } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: appUrl() })
-        if (error) throw error
-        // Same message whether or not the address has an account, so this can't be used to probe for users.
-        setMsg({ kind: 'ok', text: 'If that email has an account, a reset link is on its way. Check your inbox (and spam).' })
-      }
-    } catch (e) {
-      setMsg({ kind: 'error', text: friendlyAuthError(e) })
-    } finally {
-      setBusy(false)
-    }
+    const { error, data } = mode === 'in' ? await auth.signIn(email, password)
+      : mode === 'forgot' ? await auth.forgot(email)
+      : await auth.signUp({ email, password, meta: name.trim() ? { display_name: name.trim() } : {}, setup: mode === 'setup' })
+    setBusy(false)
+    if (error) return setMsg({ kind: 'error', text: error.message })
+    // Same message whether or not the address has an account, so this can't be used to probe for users.
+    if (mode === 'forgot') setMsg({ kind: 'ok', text: 'If that email has an account, a reset link is on its way. Check your inbox (and spam).' })
+    else if (!data.user) setMsg({ kind: 'ok', text: 'Almost there — check your email and tap the link to confirm your account.' })
   }
 
-  const title = mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create your account' : 'Reset your password'
+  const creating = mode === 'up' || mode === 'setup'
+  const title = mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create your account' : mode === 'setup' ? 'Create the admin account' : 'Reset your password'
 
   return (
     <main className="auth">
@@ -58,8 +59,9 @@ export function Auth({ notice }: { notice?: string } = {}) {
       <form onSubmit={submit} className="card stack">
         {notice && <p className="ok banner-ok">{notice}</p>}
         <h2>{title}</h2>
+        {mode === 'setup' && <p className="muted small">This is a new Stopover. The first account runs it: moderation, business claims and routing health.</p>}
         {mode === 'forgot' && <p className="muted small">Enter your account email and we'll send a link to choose a new password.</p>}
-        {mode === 'up' && (
+        {creating && (
           <label>
             <span>Your name <span className="muted small">(optional)</span></span>
             <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
@@ -80,12 +82,12 @@ export function Auth({ notice }: { notice?: string } = {}) {
             <input
               type="password"
               autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-              minLength={mode === 'up' ? MIN_PASSWORD : undefined}
+              minLength={creating ? MIN_PASSWORD : undefined}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            {mode === 'up' && <span className="muted small">At least {MIN_PASSWORD} characters.</span>}
+            {creating && <span className="muted small">At least {MIN_PASSWORD} characters.</span>}
           </label>
         )}
         {mode === 'up' && (
@@ -95,10 +97,10 @@ export function Auth({ notice }: { notice?: string } = {}) {
         )}
         {msg && <p className={msg.kind === 'error' ? 'error' : 'ok'} role="status">{msg.text}</p>}
         <button className="btn primary wide" disabled={busy}>
-          {busy ? 'One moment…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset link'}
+          {busy ? 'One moment…' : mode === 'in' ? 'Sign in' : creating ? 'Create account' : 'Send reset link'}
         </button>
         {mode === 'in' && <button type="button" className="btn link" onClick={() => switchTo('up')}>New here? Create an account</button>}
-        {mode !== 'in' && <button type="button" className="btn link" onClick={() => switchTo('in')}>Back to sign in</button>}
+        {(mode === 'up' || mode === 'forgot') && <button type="button" className="btn link" onClick={() => switchTo('in')}>Back to sign in</button>}
       </form>
       <LegalLinks className="center" />
     </main>
@@ -106,7 +108,7 @@ export function Auth({ notice }: { notice?: string } = {}) {
 }
 
 /** Shown after following a password-reset link. */
-export function SetNewPassword({ onDone }: { onDone: () => void }) {
+export function SetNewPassword({ token, onDone }: { token: string; onDone: (msg?: string) => void }) {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
@@ -117,10 +119,10 @@ export function SetNewPassword({ onDone }: { onDone: () => void }) {
     if (password !== confirm) return setErr("Those passwords don't match.")
     setBusy(true)
     setErr(null)
-    const { error } = await supabase.auth.updateUser({ password })
+    const { error } = await auth.reset(token, password)
     setBusy(false)
-    if (error) setErr(friendlyAuthError(error))
-    else onDone()
+    if (error) setErr(error.message)
+    else onDone('Password updated — you’re signed in.')
   }
 
   return (
@@ -139,18 +141,32 @@ export function SetNewPassword({ onDone }: { onDone: () => void }) {
         </label>
         {err && <p className="error">{err}</p>}
         <button className="btn primary wide" disabled={busy}>{busy ? 'Saving…' : 'Save new password'}</button>
+        <button type="button" className="btn link" onClick={() => onDone()}>Back to sign in</button>
       </form>
     </main>
   )
 }
 
-export function friendlyAuthError(e: unknown): string {
-  const m = e instanceof Error ? e.message : String(e)
-  if (/invalid login credentials/i.test(m)) return 'That email and password don’t match. Try again, or use “Forgot password?”.'
-  if (/email not confirmed/i.test(m)) return 'Please confirm your email first — look for the link we sent when you signed up.'
-  if (/already registered|already exists/i.test(m)) return 'There’s already an account with that email. Sign in, or use “Forgot password?”.'
-  if (/rate limit|too many/i.test(m)) return 'Too many attempts or emails in a short time. Please wait a few minutes and try again.'
-  if (/should be different/i.test(m)) return 'That’s your current password — pick a new one.'
-  if (/weak|pwned|leaked/i.test(m)) return 'That password is too easy to guess or has appeared in a data breach. Please choose another.'
-  return m
+/** Shown after following a confirmation link (new account or changed email). */
+export function ConfirmEmail({ token, onDone }: { token: string; onDone: (msg?: string) => void }) {
+  const [err, setErr] = useState<string | null>(null)
+  const sent = useRef(false)
+  useEffect(() => {
+    if (sent.current) return // links work once
+    sent.current = true
+    auth.confirm(token).then(({ data, error }) => {
+      if (error) setErr(error.message)
+      else onDone(data.changed ? `Your email is now ${data.user.email}.` : 'Email confirmed — you’re signed in.')
+    })
+  }, [token, onDone])
+  return (
+    <main className="auth">
+      <div className="brand big"><span className="sign">STOP</span>over</div>
+      <section className="card stack">
+        <h2>Confirming your email</h2>
+        {err ? <p className="error">{err}</p> : <p className="muted">One moment…</p>}
+        {err && <button className="btn" onClick={() => onDone()}>Continue</button>}
+      </section>
+    </main>
+  )
 }

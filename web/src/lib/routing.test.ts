@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   bbox, decodePolyline, feetToMeters, metersToFeet, parseOsrm, parsePelias, parseValhalla, poundsToTonnes,
   restrictionsOnRoute, tonnesToPounds, validateVehicle, valhallaRequest, type Restriction, type Vehicle,
-} from '../../../supabase/functions/_shared/routing.ts'
+} from '../../shared/routing.js'
 
 // Encodes with the same algorithm, so decode can be checked round-trip.
 function encode(coords: [number, number][], precision = 6): string {

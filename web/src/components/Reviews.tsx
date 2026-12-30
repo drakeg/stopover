@@ -4,7 +4,7 @@ import {
   type MyReview, type Parking, type Review, type Summary,
 } from '../lib/reviews'
 import { reportReview } from '../lib/moderation'
-import type { Place } from '../lib/supabase'
+import type { Place } from '../lib/data'
 
 const today = () => new Date().toLocaleDateString('en-CA') // yyyy-mm-dd in local time
 const fmt = (d: string | null) =>

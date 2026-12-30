@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { whileVisible } from '../lib/api'
 import { block, markRead, report, sendMessage, thread, traveler, type Message } from '../lib/social'
 
 /** One conversation, live. */
@@ -31,15 +31,8 @@ export function Chat({ me, other, firstName, checkinId, onBack, onBlocked, onRea
   useEffect(() => { load() }, [load])
   useEffect(() => { bottom.current?.scrollIntoView({ block: 'end' }) }, [msgs?.length])
 
-  // New messages arrive live (Realtime only delivers your own conversations)
-  useEffect(() => {
-    const ch = supabase
-      .channel(`chat-${other}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `sender_id=eq.${other}` }, () => load())
-      .subscribe()
-    const t = setInterval(load, 30000) // fallback if the live connection drops
-    return () => { supabase.removeChannel(ch); clearInterval(t) }
-  }, [other, load])
+  // New messages show up while the chat is open
+  useEffect(() => whileVisible(5, load), [load])
 
   async function send(e: React.FormEvent) {
     e.preventDefault()

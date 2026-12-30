@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { api } from './api'
 
 export type NotificationKind = 'review_reply' | 'business_verified' | 'business_rejected' | 'claim_pending' | 'report_new' | 'routing_alert'
 
@@ -31,12 +31,12 @@ export function ago(iso: string, now = Date.now()): string {
 }
 
 export async function myNotifications(): Promise<AppNotification[]> {
-  const { data, error } = await supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(50)
+  const { data, error } = await api.from('notifications').select('*').order('created_at', { ascending: false }).limit(50)
   if (error) throw new Error(error.message)
   return data as AppNotification[]
 }
 
 export async function markRead(ids?: string[]) {
-  const { error } = await supabase.rpc('mark_notifications_read', { p_ids: ids ?? null })
+  const { error } = await api.rpc('mark_notifications_read', { p_ids: ids ?? null })
   if (error) throw new Error(error.message)
 }

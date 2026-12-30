@@ -4,7 +4,8 @@ import {
   type Located, type MapsApp, type Route,
 } from '../lib/geo'
 import { getCurrentLocation } from '../lib/location'
-import { supabase, type Place, type Trip } from '../lib/supabase'
+import { api } from '../lib/api'
+import type { Place, Trip } from '../lib/data'
 import { LocationSearch } from './LocationSearch'
 import { MapView, type MapPin } from './MapView'
 import { StarSummary } from './Reviews'
@@ -89,7 +90,7 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
     if (!start || !end) return
     const name = prompt('Name this trip', `${start.label.split(',')[0]} → ${end.label.split(',')[0]}`)
     if (!name) return
-    const { error } = await supabase.from('trips').insert({
+    const { error } = await api.from('trips').insert({
       name, start_label: start.label, start_lat: start.lat, start_lng: start.lng,
       end_label: end.label, end_lat: end.lat, end_lng: end.lng, max_detour_mi: detour,
     })
@@ -106,7 +107,7 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
 
   async function deleteTrip(t: Trip) {
     if (!confirm(`Delete saved trip "${t.name}"?`)) return
-    await supabase.from('trips').delete().eq('id', t.id)
+    await api.from('trips').delete().eq('id', t.id)
     onTripsChanged()
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { coordsFromUrl, parseCsv, parseGoogleExport, planImport } from './googleImport'
-import type { Place } from './supabase'
+import type { Place } from './data'
 
 describe('coordsFromUrl', () => {
   it('reads !3d/!4d, @lat,lng and q= links', () => {

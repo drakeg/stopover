@@ -1,7 +1,8 @@
 import { lineString, point } from '@turf/helpers'
 import nearestPointOnLine from '@turf/nearest-point-on-line'
-import { supabase, type Place } from './supabase'
-import type { Restriction, Vehicle } from '../../../supabase/functions/_shared/routing.ts'
+import { call } from './api'
+import type { Place } from './data'
+import type { Restriction, Vehicle } from '../../shared/routing.js'
 
 export type { Restriction, Vehicle }
 
@@ -111,7 +112,7 @@ export async function searchPlaces(query: string, near?: LatLng): Promise<Locate
   if (SHORT_LINK.test(q))
     throw new Error('Short share links can’t be read. Open the link, then copy the full address-bar URL or the coordinates.')
 
-  const paid = await viaEdge<{ results: Located[] }>('geocode', { q, near })
+  const paid = await viaServer<{ results: Located[] }>('geocode', { q, near })
   if (paid?.results?.length) return paid.results
 
   const [a, b] = await Promise.allSettled([photon(q, near), nominatim(q)])
@@ -123,7 +124,7 @@ export async function reverseGeocode(p: LatLng): Promise<({ name: string; addres
   // Nominatim stays first here: it returns city/state codes the app stores. Stadia is
   // only asked when Nominatim is down.
   try { const r = await nominatimReverse(p); if (r) return r } catch { /* fall through */ }
-  const paid = await viaEdge<{ result: { name: string; address: string } | null }>('geocode', { reverse: p })
+  const paid = await viaServer<{ result: { name: string; address: string } | null }>('geocode', { reverse: p })
   return paid?.result ? { ...paid.result, city: null, state: null, country: null } : null
 }
 
@@ -137,23 +138,18 @@ async function nominatimReverse(p: LatLng): Promise<({ name: string; address: st
   return { name: r.name || r.display_name.split(',')[0], address: r.display_name, ...localityFrom(r.address) }
 }
 
-// ---------- Paid provider via Edge Functions ----------
+// ---------- Paid provider via Stopover's server ----------
 /**
- * Calls a Stopover Edge Function (geocode / route). Returns null when the function is
+ * Calls Stopover's server (geocode / route). Returns null when it is
  * unreachable, the user is signed out, or it answers { fallback: true } (no Stadia key,
  * or Stadia failed) — callers then use the free OpenStreetMap services directly.
  */
-export async function viaEdge<T>(fn: 'geocode' | 'route', body: Record<string, unknown>): Promise<T | null> {
-  try {
-    const { data, error } = await supabase.functions.invoke(fn, { body })
-    if (error || !data || (data as { fallback?: boolean }).fallback) return null
-    return data as T
-  } catch {
-    return null
-  }
+export async function viaServer<T>(fn: 'geocode' | 'route', body: Record<string, unknown>): Promise<T | null> {
+  const { data } = await call(fn, body)
+  return !data || data.fallback ? null : (data as T)
 }
 
-// ---------- Routing (Stadia via `route` Edge Function, OSRM fallback) ----------
+// ---------- Routing (Stadia via the server, OSRM fallback) ----------
 // The public demo server is fine for personal use; see README for production options.
 export const OSRM = 'https://router.project-osrm.org'
 
@@ -176,18 +172,10 @@ export class NoRvRouteError extends Error {}
 
 /** Driving route through the points in the given order; RV-aware when a vehicle is given. */
 export async function getRouteVia(points: LatLng[], vehicle?: Vehicle | null): Promise<Route> {
-  try {
-    const { data, error } = await supabase.functions.invoke('route', { body: { points, vehicle: vehicle ?? null } })
-    if (!error && data?.coords) return data as Route
-    // 422 = Valhalla found no road that fits the RV: tell the user rather than ignore the limits.
-    const status = (error as { context?: Response } | null)?.context?.status
-    if (status === 422) {
-      const body = await (error as { context: Response }).context.json().catch(() => ({}))
-      throw new NoRvRouteError(body.error ?? 'No route fits this RV')
-    }
-  } catch (e) {
-    if (e instanceof NoRvRouteError) throw e
-  }
+  const { data, error } = await call('route', { points, vehicle: vehicle ?? null })
+  if (data?.coords) return data as Route
+  // Valhalla found no road that fits the RV: tell the user rather than ignore the limits.
+  if (error?.code === 'no_route') throw new NoRvRouteError(error.message)
   return { ...(await osrmRoute(points)), provider: 'osrm', vehicleApplied: false }
 }
 

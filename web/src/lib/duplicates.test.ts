@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findDuplicates, nameSimilarity } from './duplicates'
-import type { Place } from './supabase'
+import type { Place } from './data'
 
 let n = 0
 const place = (name: string, lat: number, lng: number, o: Partial<Place> = {}): Place => ({

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { directionsUrl, reverseGeocode, type LatLng } from '../lib/geo'
-import { CATEGORIES, type Place, type PlacePatch } from '../lib/supabase'
+import { CATEGORIES, type Place, type PlacePatch } from '../lib/data'
 import type { List } from '../lib/lists'
 import { PlaceReviews } from './Reviews'
 import { PlaceBusiness } from './Business'

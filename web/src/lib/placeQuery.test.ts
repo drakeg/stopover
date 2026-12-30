@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { localityFrom } from './geo'
 import { EMPTY_QUERY, queryPlaces, regionOptions } from './placeQuery'
-import type { Place } from './supabase'
+import type { Place } from './data'
 
 let n = 0
 const mk = (o: Partial<Place>): Place => ({

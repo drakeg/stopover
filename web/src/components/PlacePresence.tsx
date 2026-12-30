@@ -7,7 +7,7 @@ import {
 } from '../lib/social'
 import { reportCheckin } from '../lib/moderation'
 import type { LatLng } from '../lib/geo'
-import type { Place } from '../lib/supabase'
+import type { Place } from '../lib/data'
 
 const today = () => new Date().toLocaleDateString('en-CA')
 const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })

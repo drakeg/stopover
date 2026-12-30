@@ -1,4 +1,5 @@
-import { appUrl, supabase, type Place } from './supabase'
+import { api } from './api'
+import { appUrl, type Place } from './data'
 
 export type Visibility = 'no-one' | 'friends' | 'everyone'
 
@@ -60,7 +61,7 @@ export type Conversation = {
 export type Message = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null }
 
 const rpc = async <T,>(fn: string, args?: Record<string, unknown>): Promise<T> => {
-  const { data, error } = await supabase.rpc(fn, args)
+  const { data, error } = await api.rpc(fn, args)
   if (error) throw new Error(error.message)
   return data as T
 }
@@ -80,10 +81,10 @@ export async function checkIn(place: Place, opts: { kind: 'here' | 'going'; date
     : { ...dayBounds(opts.date!), visit_date: opts.date! }
   // One "here" at a time: checking in somewhere ends the previous one
   if (opts.kind === 'here') {
-    await supabase.from('checkins').update({ ends_at: now.toISOString() })
+    await api.from('checkins').update({ ends_at: now.toISOString() })
       .eq('kind', 'here').gt('ends_at', now.toISOString()).lt('starts_at', now.toISOString())
   }
-  const { data, error } = await supabase.from('checkins').insert({
+  const { data, error } = await api.from('checkins').insert({
     kind: opts.kind, place_id: place.id, osm_id: place.osm_id ?? null, name: place.name, lat: place.lat, lng: place.lng,
     note: opts.note?.trim() || null, visibility: opts.visibility, ...times,
   }).select().single()
@@ -94,19 +95,19 @@ export async function checkIn(place: Place, opts: { kind: 'here' | 'going'; date
 export async function endCheckin(c: Checkin) {
   // "I've left" ends it now; cancelling a future plan removes it
   const q = c.kind === 'here' && new Date(c.starts_at) <= new Date()
-    ? supabase.from('checkins').update({ ends_at: new Date(Math.max(Date.now(), new Date(c.starts_at).getTime() + 1)).toISOString() }).eq('id', c.id)
-    : supabase.from('checkins').delete().eq('id', c.id)
+    ? api.from('checkins').update({ ends_at: new Date(Math.max(Date.now(), new Date(c.starts_at).getTime() + 1)).toISOString() }).eq('id', c.id)
+    : api.from('checkins').delete().eq('id', c.id)
   const { error } = await q
   if (error) throw new Error(error.message)
 }
 
 export async function setCheckinVisibility(id: string, visibility: Visibility) {
-  const { error } = await supabase.from('checkins').update({ visibility }).eq('id', id)
+  const { error } = await api.from('checkins').update({ visibility }).eq('id', id)
   if (error) throw new Error(error.message)
 }
 
 export async function myCheckins(): Promise<Checkin[]> {
-  const { data, error } = await supabase.from('checkins').select('*').gt('ends_at', new Date().toISOString()).order('starts_at')
+  const { data, error } = await api.from('checkins').select('*').gt('ends_at', new Date().toISOString()).order('starts_at')
   if (error) throw new Error(error.message)
   return (data ?? []) as Checkin[]
 }
@@ -122,7 +123,7 @@ export async function presenceSummaries(places: Place[]): Promise<Record<string,
   const exact = places.filter((p) => !p.approximate || p.osm_id)
   for (let i = 0; i < exact.length; i += 500) {
     const rows = await rpc<{ key: string; here_count: number; going_count: number }[]>('presence_summaries', {
-      p_places: exact.slice(i, i + 500).map((p) => ({ key: p.id, lat: p.lat, lng: p.lng, name: p.name, osm: p.osm_id ?? null })),
+      p_places: JSON.stringify(exact.slice(i, i + 500).map((p) => ({ key: p.id, lat: p.lat, lng: p.lng, name: p.name, osm: p.osm_id ?? null }))),
     })
     for (const r of rows) out[r.key] = { here: Number(r.here_count), going: Number(r.going_count) }
   }
@@ -134,7 +135,7 @@ export const myFriends = () => rpc<Friend[]>('my_friends')
 export const removeFriend = (id: string) => rpc<void>('remove_friend', { p_other: id })
 
 export async function createFriendInvite(): Promise<string> {
-  const { data, error } = await supabase.from('friend_invites').insert({}).select('code').single()
+  const { data, error } = await api.from('friend_invites').insert({}).select('code').single()
   if (error) throw new Error(error.message)
   return `${appUrl()}?friend=${encodeURIComponent(data.code)}`
 }
@@ -166,20 +167,18 @@ export const traveler = async (id: string) =>
 export const markRead = (id: string) => rpc<void>('mark_read', { p_other: id })
 
 export async function thread(other: string): Promise<Message[]> {
-  const { data, error } = await supabase
-    .from('messages')
-    .select('id, sender_id, recipient_id, body, created_at, read_at')
-    .or(`sender_id.eq.${other},recipient_id.eq.${other}`)
-    .order('created_at')
-    .limit(500)
-  if (error) throw new Error(error.message)
-  return (data ?? []) as Message[]
+  // Row-level security already limits this to your own messages, so these are the two halves of one chat.
+  const half = (col: 'sender_id' | 'recipient_id') => api.from('messages').select('id, sender_id, recipient_id, body, created_at, read_at')
+    .eq(col, other).order('created_at', { ascending: false }).limit(500)
+  const [from, to] = await Promise.all([half('sender_id'), half('recipient_id')])
+  if (from.error || to.error) throw new Error((from.error ?? to.error)!.message)
+  return ([...from.data, ...to.data] as Message[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(-500)
 }
 
 export async function sendMessage(to: string, body: string, checkinId?: string | null) {
-  const { error } = await supabase.from('messages').insert({ recipient_id: to, body: body.trim(), checkin_id: checkinId ?? null })
+  const { error } = await api.from('messages').insert({ recipient_id: to, body: body.trim(), checkin_id: checkinId ?? null })
   if (error) {
-    throw new Error(/row-level security/i.test(error.message)
+    throw new Error(error.code === 'forbidden'
       ? 'You can’t message this person right now (their check-in may have ended, or one of you blocked the other).'
       : error.message)
   }
@@ -187,17 +186,17 @@ export async function sendMessage(to: string, body: string, checkinId?: string |
 
 // ---------- safety ----------
 export async function block(id: string) {
-  const { error } = await supabase.from('blocks').insert({ blocked_id: id })
+  const { error } = await api.from('blocks').insert({ blocked_id: id })
   if (error && !/duplicate/i.test(error.message)) throw new Error(error.message)
 }
 export async function unblock(id: string) {
-  const { error } = await supabase.from('blocks').delete().eq('blocked_id', id)
+  const { error } = await api.from('blocks').delete().eq('blocked_id', id)
   if (error) throw new Error(error.message)
 }
 export const blockedPeople = () => rpc<{ user_id: string; first_name: string; blocked_at: string }[]>('blocked_people')
 
 export async function report(id: string, reason: string, messageId?: string | null) {
-  const { error } = await supabase.from('reports').insert({ reported_id: id, reason: reason.trim() || null, message_id: messageId ?? null })
+  const { error } = await api.from('reports').insert({ reported_id: id, reason: reason.trim() || null, message_id: messageId ?? null })
   if (error) throw new Error(error.message)
 }
 

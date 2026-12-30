@@ -1,5 +1,6 @@
 import { distanceMi } from './nearby'
-import { supabase, type Place } from './supabase'
+import { api } from './api'
+import type { Place } from './data'
 
 /**
  * "Haven't we already saved this?" — checked before adding a place.
@@ -61,7 +62,7 @@ export function findDuplicates(c: Candidate, existing: Place[]): DuplicateHit[] 
 export async function placesNear(lat: number, lng: number): Promise<Place[]> {
   const dLat = 0.45
   const dLng = 0.45 / Math.max(0.2, Math.cos((lat * Math.PI) / 180))
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from('places')
     .select('*')
     .gte('lat', lat - dLat).lte('lat', lat + dLat)

@@ -1,5 +1,5 @@
-import { supabase } from './supabase'
-import { KM_PER_MI } from '../../../supabase/functions/_shared/routing.ts'
+import { api } from './api'
+import { KM_PER_MI } from '../../shared/routing.js'
 
 export type RestrictionKind = 'tunnel' | 'bridge' | 'road'
 
@@ -56,7 +56,7 @@ export function fromRestrictionForm(f: RestrictionForm, before?: PropaneRestrict
   }
 }
 
-const table = () => supabase.from('propane_restrictions')
+const table = () => api.from('propane_restrictions')
 
 export async function listRestrictions(): Promise<PropaneRestriction[]> {
   const { data, error } = await table().select('*').order('state').order('name')

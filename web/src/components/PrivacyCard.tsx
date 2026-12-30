@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { blockedPeople, RIGS, unblock, VISIBILITY, type Visibility } from '../lib/social'
-import { saveProfile, type Profile } from '../lib/supabase'
+import { saveProfile, type Profile } from '../lib/data'
 
 /** Meet-up privacy: who sees your check-ins by default, your rig, and people you've blocked. */
 export function PrivacyCard({ profile, onProfile }: { profile: Profile; onProfile: (p: Profile) => void }) {

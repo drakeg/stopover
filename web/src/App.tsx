@@ -1,10 +1,10 @@
 import { NotificationBell } from './components/Notifications'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Session } from '@supabase/supabase-js'
-import { DEFAULT_PROFILE, loadProfile, saveProfile, supabase, type NewPlace, type Place, type PlacePatch, type Profile, type Trip } from './lib/supabase'
+import { api, auth, whileVisible, type User } from './lib/api'
+import { DEFAULT_PROFILE, loadProfile, saveProfile, type NewPlace, type Place, type PlacePatch, type Profile, type Trip } from './lib/data'
 import { reverseGeocode } from './lib/geo'
 import { captureInviteFromUrl, ensureLists, loadMembers, memberName, pendingInvite, type List, type Member } from './lib/lists'
-import { Auth, SetNewPassword } from './components/Auth'
+import { Auth, ConfirmEmail, SetNewPassword, emailLinkFromUrl, type EmailLink } from './components/Auth'
 import { Legal, legalPageFromHash, type LegalPage } from './components/Legal'
 import { accountStatus, type AccountStatus } from './lib/moderation'
 import { Account } from './components/Account'
@@ -22,6 +22,7 @@ import { captureFriendInviteFromUrl, myConversations, pendingFriend, presenceSum
 import { myRatings as loadMyRatings, reviewSummaries, syncReviewToPlace, type Summary } from './lib/reviews'
 
 type Tab = 'places' | 'trip' | 'meet'
+type Session = { user: User }
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
@@ -31,7 +32,8 @@ export default function App() {
   const [places, setPlaces] = useState<Place[]>([])
   const [trips, setTrips] = useState<Trip[]>([])
   const [err, setErr] = useState<string | null>(null)
-  const [recovering, setRecovering] = useState(false)
+  const [emailLink, setEmailLink] = useState<EmailLink | null>(() => emailLinkFromUrl())
+  const [offline, setOffline] = useState<string | null>(null)
   const [showAccount, setShowAccount] = useState(false)
   const [accountView, setAccountView] = useState<{ moderation: boolean; key: number }>({ moderation: false, key: 0 })
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -63,24 +65,17 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((event, s) => {
-      setSession(s)
-      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
-      if (event === 'SIGNED_OUT') {
+    const change = (user: User | null) => {
+      setSession(user && { user })
+      if (!user) {
         setUnread(0); setMessageAlert(false); setChat(null); setMeetKey(0)
         setPlaces([]); setTrips([]); setProfile(null); setShowAccount(false); setLists([]); setActiveId(null); setMembers([])
       }
-    })
-    return () => data.subscription.unsubscribe()
-  }, [])
-
-  // Clean auth tokens/codes out of the address bar after following an email link.
-  useEffect(() => {
-    if (session && /access_token|type=|code=|error_description/.test(window.location.hash + window.location.search)) {
-      history.replaceState(null, '', window.location.pathname)
     }
-  }, [session])
+    const stop = auth.onChange(change)
+    auth.session().then(({ data, error }) => { setOffline(error?.message ?? null); change(data?.user ?? null) })
+    return stop
+  }, [])
 
   useEffect(() => {
     if (!session) { setStatus(null); return }
@@ -135,35 +130,35 @@ export default function App() {
   }, [activeList?.id, activeList?.member_count]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- messages ----------
+  const lastUnread = useRef<number | null>(null)
   const loadUnread = useCallback(async () => {
     if (!session) return
-    try { setUnread((await myConversations()).reduce((n, c) => n + Number(c.unread), 0)) } catch { /* ignore */ }
+    try {
+      const n = (await myConversations()).reduce((sum, c) => sum + Number(c.unread), 0)
+      // More than last time means a message just arrived (null = first look after signing in).
+      if (lastUnread.current !== null && n > lastUnread.current) { setMeetKey((k) => k + 1); setMessageAlert(true) }
+      lastUnread.current = n
+      setUnread(n)
+    } catch { /* ignore */ }
   }, [session])
   useEffect(() => {
+    lastUnread.current = null
     if (!session) return
     loadUnread()
-    const ch = supabase
-      .channel('inbox')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient_id=eq.${session.user.id}` }, () => {
-        loadUnread(); setMeetKey((k) => k + 1); setMessageAlert(true)
-      })
-      .subscribe()
-    const t = setInterval(loadUnread, 60000)
-    const onVisible = () => { if (document.visibilityState === 'visible') loadUnread() }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => { supabase.removeChannel(ch); clearInterval(t); document.removeEventListener('visibilitychange', onVisible) }
+    return whileVisible(30, loadUnread)
   }, [session, loadUnread])
 
   // ---------- places ----------
   const loadPlaces = useCallback(async () => {
     if (!activeId) return
-    const { data, error } = await supabase.from('places').select('*').eq('list_id', activeId).order('created_at', { ascending: false })
+    const { data, error } = await api.from('places').select('*').eq('list_id', activeId).order('created_at', { ascending: false })
     if (error) setErr(error.message)
-    else setPlaces(data as Place[])
+    // Same rows, same array: the list, map and stars only redraw when something changed.
+    else setPlaces((cur) => (JSON.stringify(cur) === JSON.stringify(data) ? cur : (data as Place[])))
   }, [activeId])
 
   const loadTrips = useCallback(async () => {
-    const { data, error } = await supabase.from('trips').select('*').order('created_at', { ascending: false })
+    const { data, error } = await api.from('trips').select('*').order('created_at', { ascending: false })
     if (error) setErr(error.message)
     else setTrips(data as Trip[])
   }, [])
@@ -171,26 +166,16 @@ export default function App() {
   useEffect(() => { if (session) loadTrips() }, [session, loadTrips])
   useEffect(() => { setPlaces([]); loadPlaces() }, [loadPlaces])
 
-  // Live sync: someone else on the list adds, edits or removes a place → reload.
+  // Keep in step with everyone else on the list.
+  const shared = (activeList?.member_count ?? 1) > 1
   const placesRef = useRef(places)
   placesRef.current = places
   useEffect(() => {
     if (!activeId) return
-    let t: ReturnType<typeof setTimeout> | undefined
-    const soon = () => { clearTimeout(t); t = setTimeout(loadPlaces, 300) }
-    const channel = supabase
-      .channel(`places-${activeId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'places', filter: `list_id=eq.${activeId}` }, soon)
-      // Deletes can't be filtered by list; reload only if it was one of ours.
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'places' }, (p) => {
-        if (placesRef.current.some((x) => x.id === (p.old as { id?: string })?.id)) soon()
-      })
-      .subscribe()
-    // Phones pause web pages in the background; catch up when the app comes back.
-    const onVisible = () => { if (document.visibilityState === 'visible') { loadPlaces(); refreshLists() } }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => { clearTimeout(t); supabase.removeChannel(channel); document.removeEventListener('visibilitychange', onVisible) }
-  }, [activeId, loadPlaces, refreshLists])
+    // Phones pause web pages in the background; both catch up when the app comes back.
+    const stops = [whileVisible(shared ? 10 : 60, loadPlaces), whileVisible(120, () => { refreshLists() })]
+    return () => stops.forEach((stop) => stop())
+  }, [activeId, shared, loadPlaces, refreshLists])
 
   // Star averages for the list (everyone's reviews) and your own ratings of places you've been.
   const placesKey = places.map((p) => `${p.id}:${p.lat}:${p.lng}:${p.name}:${p.visited}`).join('|')
@@ -218,7 +203,7 @@ export default function App() {
     const r = await reverseGeocode(p).catch(() => null)
     if (!r) return
     const patch: PlacePatch = { city: r.city, state: r.state, country: r.country, ...(p.address ? {} : { address: r.address }) }
-    const { data } = await supabase.from('places').update(patch).eq('id', p.id).select().single()
+    const { data } = await api.from('places').update(patch).eq('id', p.id).select().single()
     if (data) setPlaces((ps) => ps.map((x) => (x.id === p.id ? (data as Place) : x)))
   }, [])
 
@@ -247,7 +232,7 @@ export default function App() {
 
   async function addPlace(p: NewPlace) {
     if (!activeId) throw new Error('No list is open yet — try again in a moment.')
-    const { data, error } = await supabase.from('places').insert({ ...p, list_id: activeId }).select().single()
+    const { data, error } = await api.from('places').insert({ ...p, list_id: activeId }).select().single()
     if (error) throw error
     setAdding(false)
     backfilled.current.add((data as Place).id)
@@ -260,7 +245,7 @@ export default function App() {
     if (!activeId) throw new Error('No list is open yet — try again in a moment.')
     const added: Place[] = []
     for (let i = 0; i < ps.length; i += 100) {
-      const { data, error } = await supabase.from('places').insert(ps.slice(i, i + 100).map((p) => ({ ...p, list_id: activeId }))).select()
+      const { data, error } = await api.from('places').insert(ps.slice(i, i + 100).map((p) => ({ ...p, list_id: activeId }))).select()
       if (error) {
         if (added.length) setPlaces((cur) => [...added, ...cur])
         throw new Error(`Imported ${added.length}, then stopped: ${error.message}`)
@@ -272,7 +257,7 @@ export default function App() {
   }
 
   async function updatePlace(p: Place, patch: PlacePatch, close = true) {
-    const { data, error } = await supabase.from('places').update(patch).eq('id', p.id).select().single()
+    const { data, error } = await api.from('places').update(patch).eq('id', p.id).select().single()
     if (error) throw error
     const row = data as Place
     if (row.list_id !== activeId) {
@@ -298,7 +283,7 @@ export default function App() {
   /** From Meet up: open the place a check-in belongs to (switching lists if needed). */
   async function openPlaceByCheckin(c: Checkin) {
     if (!c.place_id) return setToast('That place is no longer on any of your lists.')
-    const { data } = await supabase.from('places').select('*').eq('id', c.place_id).maybeSingle()
+    const { data } = await api.from('places').select('*').eq('id', c.place_id).maybeSingle()
     if (!data) return setToast('That place is no longer on any of your lists.')
     setTab('places'); setShowAccount(false)
     openExisting(data as Place)
@@ -308,7 +293,7 @@ export default function App() {
     const next = { ...p, visited, visited_at: at }
     setPlaces((ps) => ps.map((x) => (x.id === p.id ? next : x)))
     if (editing?.id === p.id) setEditing(next)
-    const { error } = await supabase.from('places').update({ visited, visited_at: at }).eq('id', p.id)
+    const { error } = await api.from('places').update({ visited, visited_at: at }).eq('id', p.id)
     if (error) { setErr(error.message); loadPlaces() }
     return next
   }
@@ -337,7 +322,7 @@ export default function App() {
 
   async function deletePlace(p: Place) {
     setPlaces((ps) => ps.filter((x) => x.id !== p.id))
-    const { error } = await supabase.from('places').delete().eq('id', p.id)
+    const { error } = await api.from('places').delete().eq('id', p.id)
     if (error) { setErr(error.message); loadPlaces() }
   }
 
@@ -345,10 +330,12 @@ export default function App() {
 
   if (legal) return <Legal page={legal} onBack={() => { history.replaceState(null, '', window.location.pathname + window.location.search); setLegal(null) }} />
   if (session === undefined) return <div className="splash" />
-  if (recovering && session)
-    return <SetNewPassword onDone={() => { setRecovering(false); setToast('Password updated — you’re signed in.') }} />
+  if (emailLink) {
+    const done = (msg?: string) => { setEmailLink(null); if (msg) setToast(msg) }
+    return emailLink.kind === 'reset' ? <SetNewPassword token={emailLink.token} onDone={done} /> : <ConfirmEmail token={emailLink.token} onDone={done} />
+  }
   if (!session) {
-    return <Auth notice={
+    return <Auth problem={offline} notice={
       invite ? 'You’ve been invited to a shared list. Sign in, or create an account, to join it.'
         : friendInvite ? 'Someone invited you to be friends on Stopover. Sign in, or create an account, to accept.' : undefined} />
   }
