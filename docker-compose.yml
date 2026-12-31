@@ -6,12 +6,16 @@ x-database: &database
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
+    entrypoint: ["sh", "/usr/local/bin/stopover-pg-entrypoint.sh"]
+    command: ["postgres"]
     environment:
       POSTGRES_PASSWORD: postgres # reachable only from the other containers
       POSTGRES_DB: stopover
     volumes:
-      - db:/var/lib/postgresql/data
+      - db19:/var/lib/postgresql
+      - db:/legacy-pgdata:ro
+      - ./ops/postgres-entrypoint.sh:/usr/local/bin/stopover-pg-entrypoint.sh:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "stopover"]
       interval: 3s
@@ -48,4 +52,5 @@ services:
     environment: *database
 
 volumes:
-  db:
+  db: # retained PostgreSQL 17 volume for backup and rollback
+  db19: # PostgreSQL 19 versioned data directory

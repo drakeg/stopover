@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: postgres:19
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -106,3 +106,13 @@ jobs:
           done
       - if: always()
         run: docker compose --profile preview down
+
+  postgres-upgrade:
+    name: PostgreSQL 17 to 19 restore and restart
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: stopover-upgrade-ci
+    steps:
+      - uses: actions/checkout@v7
+      - name: Exercise backup and restore on disposable volumes
+        run: sh ops/test-postgres-upgrade.sh
