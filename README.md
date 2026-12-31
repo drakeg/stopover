@@ -39,6 +39,8 @@ web/                 React + TypeScript app (Vite)
 
 ## Run it
 
+**Existing PostgreSQL 17 Compose installs:** stop the stack and follow the [backup and restore upgrade guide](docs/POSTGRES-UPGRADE.md) before starting PostgreSQL 19. Do not delete the old volume.
+
 **On your network (test on a phone on the same Wi-Fi):** `docker compose up` from the repo root, or `cd web && npm run dev:lan`, then open `http://<this-computer's-IP>:5173`. `docker compose --profile preview up preview` serves the production build on :4173.
 
 

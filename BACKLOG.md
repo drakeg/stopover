@@ -31,3 +31,5 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 - **Fastest path:** founder-led sales — 5–10 businesses on routes the founder travels and features on the channel; hand-approve claims; hosted checkout link; monthly plan.
 - **Pricing hypothesis (to validate):** free claimed profile; paid "Featured" plan at roughly $19–49/month per location. Test with the first 5 businesses before building tiers.
 - **Guardrails:** featured results are always labelled; businesses only see aggregate counts, never traveler identities or locations.
+
+- PostgreSQL 19 local upgrade: verify CI restore, RLS and restart before merging; see [upgrade guide](docs/POSTGRES-UPGRADE.md).

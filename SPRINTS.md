@@ -6,6 +6,10 @@
 
 Each sprint records goal, deliverables, acceptance and outcome. Dates are when the work landed.
 
+## Current maintenance: PostgreSQL 19
+
+Move local Compose to PostgreSQL 19 with a separate volume, retained PostgreSQL 17 backup and restore verification. Acceptance: legacy startup fails safely until migration; synthetic data and RLS survive restore and restart. See [upgrade guide](docs/POSTGRES-UPGRADE.md).
+
 ## Completed
 
 ### Sprint 1 — MVP (Nov 2 2026) ✅
