@@ -25,8 +25,9 @@ function FitBounds({ pins, route }: { pins: MapPin[]; route?: [number, number][]
     const pts: [number, number][] = route?.length
       ? route.map(([lng, lat]) => [lat, lng])
       : pins.map((p) => [p.lat, p.lng])
-    if (pts.length === 1) map.setView(pts[0], Math.max(map.getZoom(), 13))
-    else if (pts.length > 1) map.fitBounds(pts as LatLngBoundsExpression, { padding: [30, 30] })
+    // Not animated: Leaflet throws if the map closes while it's still zooming.
+    if (pts.length === 1) map.setView(pts[0], Math.max(map.getZoom(), 13), { animate: false })
+    else if (pts.length > 1) map.fitBounds(pts as LatLngBoundsExpression, { padding: [30, 30], animate: false })
     // Only refit when the set of things changes, not on every render
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, route, pins.length === 1 ? `${pins[0].lat},${pins[0].lng}` : pins.length])
