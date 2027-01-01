@@ -65,7 +65,7 @@ Security/dependency PRs reviewed and merged, privacy policy and terms pages, mod
 - [x] Foreground message alert with inbox shortcut and dismissal (#41)
 - [x] In-app notification inbox (🔔): business replied to your review, listing verified/rejected; for admins new claims and reports — live via Realtime (#46)
 - [x] Web push alerts per device (messages, review replies, listing updates, admin claims/reports) via Vault + pg_net + `push` Edge Function (#49)
-- [ ] Email delivery with per-user preferences — **needs an email provider (e.g. Resend/Postmark)**
+- [x] Email for messages, review replies and listing updates with per-person switches (Sprint 16); sending **needs an email provider (`SMTP_URL`)**
 Email (and web push for installed apps) for new messages, friend plans, review replies, and new reports for admins; per-user notification settings.
 
 ### Sprint 12 — Launch readiness
@@ -100,7 +100,7 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 - [ ] Email delivery — **needs a Resend account and sending domain**
 **Acceptance:** An admin can verify a restriction end-to-end in the app; *Send me a test alert* arrives on a phone; three jobs show in `cron.job`; `supabase/tests/routing_ops_rls.sql` passes on the live project.
 
-### Sprint 15 — Own authentication (Dec 30) — in review
+### Sprint 15 — Own authentication (Dec 30) — merged (#81), live cutover waiting
 **Goal:** No vendor's sign-in, and nothing that ties Stopover to one database host.
 - [x] Own accounts and API (`web/server`), from madmallard-auth-starter
 - [x] Edge Functions, Realtime, Vault, `pg_net` and `pg_cron` replaced by the server
@@ -108,3 +108,13 @@ Email (and web push for installed apps) for new messages, friend plans, review r
 - [x] In-place conversion that keeps accounts, passwords and data, tested on a copy of the live schema
 - [ ] Live cutover — **needs the owner's OK and a backup** ([docs/CUTOVER.md](docs/CUTOVER.md))
 **Acceptance:** Both existing accounts sign in with their old passwords and see their lists; a new install needs only `DATABASE_URL`.
+
+### Sprint 16 — Photos, email alerts and better trips (Jan 1 2027) — in review
+**Goal:** Everything in the backlog that isn't waiting on an account, a key or a decision.
+- [x] Photos on places: up to 6 each, shrunk on the phone, location data removed and checked, visible to the place's list only
+- [x] Leaked-password check at sign-up, reset and password change (Have I Been Pwned; never blocks if it can't be reached)
+- [x] Email for new messages, review replies and listing updates, with a switch for each (off until `SMTP_URL` is set)
+- [x] Trip planner: show only some types, change the stop order, download the trip as GPX
+- [x] Dependency alerts: `glob` (#84) and `semver`
+- [x] Fixed a map error when leaving a screen while the map was still zooming
+**Acceptance:** Photos are invisible outside the list and keep no location data; emails never contain message text; the order and filter chosen in the planner are what opens in Maps and in the GPX. Arrives on the live site with the Sprint 15 cutover.

@@ -7,7 +7,7 @@
  */
 import { ForBusiness } from './ForBusiness'
 
-export const LEGAL_UPDATED = 'December 2, 2026'
+export const LEGAL_UPDATED = 'January 1, 2027'
 // TODO: replace with a dedicated support email address before launch
 export const CONTACT_URL = 'https://github.com/drakeg/stopover/issues'
 
@@ -47,9 +47,10 @@ function Privacy() {
 
       <h2>What we collect</h2>
       <ul>
-        <li><strong>Your account:</strong> email address, password (stored only as a secure hash by our database provider), and
+        <li><strong>Your account:</strong> email address, password (stored only as a secure hash), and
           the name you choose to show.</li>
         <li><strong>Places you save:</strong> name, location, notes, type, whether and when you visited, and the lists they’re on.</li>
+        <li><strong>Photos you add to a place.</strong> Location and camera details are removed on your device before a photo is sent.</li>
         <li><strong>Optional profile details:</strong> your rig type, usual detour distance and preferred maps app.</li>
         <li><strong>Things you choose to share:</strong> reviews (stars, parking, cost, notes), “I’m here” and “I’m going”
           check-ins, messages to other travelers, and reports you file.</li>
@@ -59,12 +60,14 @@ function Privacy() {
 
       <h2>Who can see what</h2>
       <ul>
-        <li><strong>Your places and trips</strong> are private to you and anyone you invite to a shared list.</li>
+        <li><strong>Your places, their photos and your trips</strong> are private to you and anyone you invite to a shared list.</li>
         <li><strong>Reviews</strong> are visible to all Stopover users, shown with your first name only. Reviews of places whose pin
           was saved from the road stay private until the pin is moved to the place itself.</li>
         <li><strong>Alerts:</strong> if you turn on alerts for a device, we store that browser’s push address and keys so we can
           send it notifications. Message alerts show only the sender’s first name, never the message. Turning alerts off, signing
           up on another account on that device, or deleting your account removes it.</li>
+        <li><strong>Email alerts:</strong> we may email you about new messages, replies to your reviews and listing updates. Message
+          emails never include the message or who sent it. Turn either kind off under Account.</li>
         <li><strong>Business listings:</strong> once Stopover verifies a claim, the business’s name, details, offer, website and phone
           are public to Stopover users. Claim details (your role and notes) are seen only by you and Stopover staff. Businesses see
           only totals — how many travelers saved, plan to visit or reviewed them — never who.</li>
@@ -83,6 +86,8 @@ function Privacy() {
           service receive the searches you type and the coordinates needed to look up places, nearby attractions and driving
           routes. They don’t receive your name or email.</li>
         <li><strong>Google Maps or Apple Maps</strong> receive the route or place when you choose to open one there.</li>
+        <li><strong>Have I Been Pwned</strong> is asked whether a new password has appeared in a known data breach. It receives only
+          the first five characters of a scrambled version, never the password, your name or your email.</li>
         <li><strong>Vercel</strong> hosts the website and its server, and may log basic visit information such as IP address.</li>
       </ul>
       <p>We don’t sell your information, show ads, or use advertising trackers.</p>
@@ -90,7 +95,7 @@ function Privacy() {
       <h2>Keeping and deleting your data</h2>
       <p>Your data is kept while you have an account. You can export your places (GPX or CSV) and delete your account at any
         time from Account. Deleting your account removes your profile, your lists (unless shared with others), your reviews,
-        check-ins, messages and reports. On shared lists, places you added stay for the other members without your name; if you
+        check-ins, messages and reports. On shared lists, places and photos you added stay for the other members without your name; if you
         owned a shared list, it passes to another member.</p>
 
       <h2>Children</h2>

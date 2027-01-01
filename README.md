@@ -138,6 +138,10 @@ the drive-time server is down. Opens in Google or Apple Maps, split into parts i
   the pin is fixed. Star averages show in My places and on trip stops; the place screen lists the reviews.
 - DB: `reviews` (RLS: own rows only), `place_reviews()` / `review_summaries()` return only public fields.
 
+- **Photos:** up to 6 per place, seen by everyone on its list. The app shrinks them to about 350 KB and removes location data
+  before sending; the server refuses photos that still have it. They're stored in the database (`place_photos`, reached only through functions),
+  at most 200 per account.
+
 ## Meet up
 
 - **I'm here** (from a place's screen): checks your distance to the pin, optionally fixes a pin saved from the road,
@@ -169,7 +173,9 @@ Tapping one marks it read and opens Account or Moderation. Read notifications ar
 2. `private.push` adds a row to `private.outbox`.
 3. Right after the request that caused it, the server (`web/server/outbox.js`) takes the row and sends standard Web Push to each device the user registered, and removes any that have expired.
 
-Message alerts carry the sender's first name only, never the text. The server makes its own signing keys the first time someone turns alerts on and keeps them in `private.server_keys`. Email covers admin routing alerts only, once a provider is set (see *Off-app alerts*); email for travelers is still to do.
+Message alerts carry the sender's first name only, never the text. The server makes its own signing keys the first time someone turns alerts on and keeps them in `private.server_keys`. 
+
+**Email.** Once `SMTP_URL` is set, new messages, review replies and listing updates are also emailed to confirmed addresses, with a switch for each under Account → *Email alerts*. Messages send one email per conversation until it's read, without the text or the sender's name.
 
 ## Business listings
 
@@ -216,7 +222,7 @@ Account — use these URLs for app store listings. Text lives in `web/src/compon
 
 ## Accounts
 
-Sign-in is Stopover's own code (`web/server/api.js`, from [madmallard-auth-starter](https://github.com/drakeg/madmallard-auth-starter)): scrypt passwords, HttpOnly cookie sessions, one-time emailed links and attempt limits. Changing your email or password asks for your current password.
+Sign-in is Stopover's own code (`web/server/api.js`, from [madmallard-auth-starter](https://github.com/drakeg/madmallard-auth-starter)): scrypt passwords, HttpOnly cookie sessions, one-time emailed links and attempt limits. New passwords are checked against known breaches with Have I Been Pwned, which sees only 5 characters of a hash. Changing your email or password asks for your current password.
 
 Forgot-password emails need `SMTP_URL`. Without it, make someone a one-time link with `DATABASE_URL=… npm run reset-link -- them@example.com https://your-site.example`.
 
@@ -242,14 +248,12 @@ The free plan allows two active projects per owner, so a restore is refused unti
 2. **Moderation.** Built in: Report on reviews and conversations; admins (rows in `public.admins`, editable only with
    SQL) get Account → Moderation to dismiss reports, hide reviews and suspend accounts. Suspended
    accounts keep their lists but can't post reviews, check in or message, and their reviews/check-ins disappear for
-   others. Admins also get new reports and business claims in the 🔔 inbox and as device alerts; email delivery is still to do.
+   others. Admins also get new reports and business claims in the 🔔 inbox and as device alerts; they're emailed too once `SMTP_URL` is set.
 3. **Privacy policy and terms.** Needed for the app stores and good practice; the app stores locations people save.
 4. **Map services.** Move off the free OpenStreetMap search/routing/Overpass servers (see Map services above).
    Overpass asks that public apps run their own instance or use a paid places API (Google Places Nearby, Mapbox, Foursquare).
 
 ## Ideas for later
 
-- RV-aware routing (height/weight/propane restrictions)
-- Photos on places
-- Filter stops by type; reorder and export a trip as a multi-stop route
-- Share a list with travel companions
+- Photos on reviews (needs reporting and moderation for photos first)
+- Remember a saved trip's stop order
