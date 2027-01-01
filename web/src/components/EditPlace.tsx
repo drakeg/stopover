@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { directionsUrl, reverseGeocode, type LatLng } from '../lib/geo'
 import { CATEGORIES, type Place, type PlacePatch } from '../lib/data'
 import type { List } from '../lib/lists'
+import { PlacePhotos } from './PlacePhotos'
 import { PlaceReviews } from './Reviews'
 import { PlaceBusiness } from './Business'
 import { LocationSearch } from './LocationSearch'
@@ -110,6 +111,7 @@ export function EditPlace({ place, lists = [], addedBy, reviewsKey, onReview, on
         </div>
       </form>
     </section>
+    <PlacePhotos key={`photos-${place.id}`} place={place} />
     <PlaceBusiness key={place.id} place={place} />
     <PlaceReviews place={place} refreshKey={reviewsKey} onReview={onReview} isAdmin={isAdmin} />
     </>

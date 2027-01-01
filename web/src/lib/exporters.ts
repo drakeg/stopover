@@ -22,6 +22,24 @@ ${wpts.join('\n')}
 `
 }
 
+type Point = { name: string; lat: number; lng: number }
+
+/** One trip as a GPX route: start, stops in the chosen order, destination. The GPS works out the roads. */
+export function tripToGpx(name: string, start: Point, stops: (Point & { notes?: string | null; approximate?: boolean })[], end: Point): string {
+  const pts = [start, ...stops, end].map((p) => {
+    const desc = [(p as { notes?: string | null }).notes, (p as { approximate?: boolean }).approximate ? '(approximate location)' : null].filter(Boolean).join(' — ')
+    return `    <rtept lat="${p.lat}" lon="${p.lng}">\n      <name>${xml(p.name)}</name>${desc ? `\n      <desc>${xml(desc)}</desc>` : ''}\n    </rtept>`
+  })
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Stopover" xmlns="http://www.topografix.com/GPX/1/1">
+  <rte>
+    <name>${xml(name)}</name>
+${pts.join('\n')}
+  </rte>
+</gpx>
+`
+}
+
 const CSV_COLUMNS = ['name', 'near', 'category', 'notes', 'address', 'lat', 'lng', 'approximate', 'visited', 'visited_at', 'created_at'] as const
 
 /** Spreadsheet-friendly export (Excel, Numbers, Google Sheets). */

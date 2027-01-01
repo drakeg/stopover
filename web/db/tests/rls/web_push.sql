@@ -6,7 +6,7 @@ declare
   g uuid := '00000000-0000-4000-8000-00000000000b';
   n int; q0 bigint; q1 bigint; ok boolean; r record;
 begin
-  select count(*) into q0 from private.outbox;
+  select count(*) into q0 from private.outbox where kind = 'push';
   execute 'set local role app_user';
   perform set_config('app.user_id', (a)::text, true);
   perform public.save_push_subscription('https://push.example.com/a1', 'pk', 'au', 'test');
@@ -28,15 +28,15 @@ begin
   assert n = 0, 'others cannot delete subscriptions';
   execute 'reset role';
   insert into public.messages (sender_id, recipient_id, body) values (g, a, 'hello secret text');
-  select count(*) into q1 from private.outbox;
+  select count(*) into q1 from private.outbox where kind = 'push';
   assert q1 = q0 + 1, 'message queues a push';
-  select * into r from private.outbox order by id desc limit 1;
+  select * into r from private.outbox where kind = 'push' order by id desc limit 1;
   assert r.user_id = a and r.payload->>'title' like 'New message from %' and r.payload::text not like '%secret text%', 'push has sender name but not the text';
   perform private.push(g, 't', 'b', 'x');
-  select count(*) into n from private.outbox;
+  select count(*) into n from private.outbox where kind = 'push';
   assert n = q1, 'no subscription, no request';
   perform private.notify(a, 'business_verified', 'X is verified', 'ok', null);
-  select count(*) into n from private.outbox;
+  select count(*) into n from private.outbox where kind = 'push';
   assert n = q1 + 1, 'notification queues a push';
   execute 'set local role app_user';
   perform public.save_push_subscription('https://push.example.com/a1', 'pk2', 'au2', 'test');

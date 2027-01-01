@@ -1,5 +1,5 @@
 // Sends what database triggers queued in private.outbox: web push to a person's devices, and
-// alert email to admins. Each row is taken once, so nothing is ever sent twice.
+// email to one person or to every admin. Each row is taken once, so nothing is ever sent twice.
 import { generateVAPIDKeys, sendNotification } from 'web-push'
 import { getPool } from './db.js'
 import { mailEnabled, sendMail, siteUrl } from './mail.js'
@@ -44,8 +44,9 @@ async function push(userId, payload) {
 
 async function email(userId, { subject, text }) {
   if (!mailEnabled()) return
-  const { rows } = await db(`select u.email from public.admins a join app_auth.users u on u.id = a.user_id
-    where u.email_confirmed_at is not null and ($1::uuid is null or u.id = $1)`, [userId])
+  const { rows } = await db(`select u.email from app_auth.users u where u.email_confirmed_at is not null
+    and (u.banned_until is null or u.banned_until < now())
+    and case when $1::uuid is null then exists (select 1 from public.admins a where a.user_id = u.id) else u.id = $1 end`, [userId])
   // One message each, so admins don't see each other's addresses.
   for (const { email: to } of rows) await sendMail(to, subject, `${text}\n${siteUrl()}/`).catch((e) => console.error('email failed:', e.code ?? '', e.responseCode ?? ''))
 }

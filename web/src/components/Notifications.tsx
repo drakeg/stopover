@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { whileVisible } from '../lib/api'
+import { auth, whileVisible } from '../lib/api'
+import { saveProfile, type Profile } from '../lib/data'
 import { disablePush, enablePush, pushState, type PushState } from '../lib/push'
 import { ago, markRead, myNotifications, notificationTarget, unreadCount, type AppNotification } from '../lib/notifications'
 
@@ -89,6 +90,33 @@ export function PushCard() {
       {err && <p className="error">{err}</p>}
       {state === 'off' && <button className="btn primary" disabled={busy} onClick={() => toggle(true)}>{busy ? 'Turning on…' : 'Turn on alerts'}</button>}
       {state === 'on' && <button className="btn" disabled={busy} onClick={() => toggle(false)}>Turn off for this device</button>}
+    </section>
+  )
+}
+
+/** Account card: which emails to get. Hidden until the site can send email. */
+export function EmailAlertsCard({ profile, onProfile }: { profile: Profile; onProfile: (p: Profile) => void }) {
+  const [enabled, setEnabled] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => { auth.session().then(({ data }) => setEnabled(!!data?.mail)) }, [])
+  if (!enabled) return null
+  async function set(patch: Partial<Profile>) {
+    setBusy(true); setErr(null)
+    try { onProfile(await saveProfile(profile.id, patch)) } catch (e) { setErr((e as Error).message) } finally { setBusy(false) }
+  }
+  return (
+    <section className="card stack">
+      <h2>Email alerts</h2>
+      <label className="toggle">
+        <input type="checkbox" checked={profile.email_messages ?? true} disabled={busy} onChange={(e) => set({ email_messages: e.target.checked })} />
+        New messages (one email until you read it)
+      </label>
+      <label className="toggle">
+        <input type="checkbox" checked={profile.email_updates ?? true} disabled={busy} onChange={(e) => set({ email_updates: e.target.checked })} />
+        Replies to your reviews and listing updates
+      </label>
+      {err && <p className="error">{err}</p>}
     </section>
   )
 }

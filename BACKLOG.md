@@ -12,7 +12,7 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P1 | Business dashboard (saves, plans, check-ins counts) | Shows ROI → renewals | Sprint 10 | Done (#27) |
 | P2 | Moderator can hide an owner reply; reports cover review + reply | Moderation completeness | Sprint 10 | Done (#29) |
 | P1 | Owner replies to reviews | Businesses expect it | Sprint 10 | Done (#28) |
-| P1 | Email/web-push notifications (messages, plans, reports, replies) | Messages and reports go unseen today | Sprint 11 | In progress: message alert (#41), in-app inbox (#46), web push (#49) done; email needs a provider |
+| P1 | Email/web-push notifications (messages, plans, reports, replies) | Messages and reports go unseen today | Sprint 11 | In progress: message alert (#41), in-app inbox (#46), web push (#49), email with per-person switches (Sprint 16) done; sending waits on `SMTP_URL` |
 | P1 | SMTP + support email address | Password-reset email needs `SMTP_URL`; legal pages need contact | Sprint 12 | Blocked: needs email provider/address |
 | P1 | Paid geocoding/places provider via the server | Free OSM services aren't for public apps | Sprint 13 | Built: Stadia behind the server's `geocode`/`route` with OSRM/OSM fallback, per-user rate limit. Stadia terms checked: storing geocodes needs Standard plan+. Waiting on the key |
 | P1 | Business-facing landing page + outreach via the founder's RV YouTube channel | Distribution to both sides | Sprint 12 | Landing page done (#50); outreach planned |
@@ -20,10 +20,12 @@ Priorities: **P0** blocks the next paying customer or a safe launch · **P1** hi
 | P2 | Report button on check-in notes | Completes moderation coverage | Sprint 8 follow-up | Done (migration applied Dec 5 2026) |
 | P2 | RV-aware routing (height/weight/propane) | Big differentiator, needs paid routing data | Sprint 13 | Built: `rv_profiles`, Valhalla truck costing, curated `propane_restrictions` with an admin screen (Sprint 14) |
 | P2 | Monitoring: map/routing usage and performance | Know when growth hurts speed or cost | Sprint 13 | Built: `routing_calls` + admin health panel with thresholds; off-app alerts to admins (Sprint 14). Next: re-evaluate providers if cost/latency degrades |
-| P2 | Photos on places and reviews | Richer listings | — | Backlog |
+| P2 | Photos on places | Remember why you saved it | Sprint 16 | Done: list members only, stored in the database |
+| P2 | Photos on reviews | Richer listings | — | Backlog: public, so needs reporting and moderation first |
+| P2 | Trip planner: filter by type, reorder stops, GPX export | Plan the day, not just the road | Sprint 16 | Done |
 | P2 | Import Google Maps saved lists | Faster onboarding | Sprint 12 | Done (Takeout CSV/JSON; list rows without pins must be added by search) |
 | P2 | App-store releases (iOS/Android) | Discoverability, push notifications | Sprint 12 | Backlog |
-| P2 | Leaked-password check at sign-up and password change | Was a paid Supabase feature; now ours to add | — | Backlog |
+| P2 | Leaked-password check at sign-up and password change | Was a paid Supabase feature; now ours | Sprint 16 | Done |
 
 ## Commercial notes
 

@@ -65,6 +65,8 @@ export type Profile = {
   active_list_id: string | null
   presence_visibility?: 'no-one' | 'friends' | 'everyone'
   rig?: string | null
+  email_messages?: boolean
+  email_updates?: boolean
 }
 
 export const DEFAULT_PROFILE = { display_name: null, default_detour_mi: 25, maps_app: 'google' as MapsPref }

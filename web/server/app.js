@@ -5,6 +5,7 @@ import { createApi } from './api.js'
 import { ApiError } from './error.js'
 import { geocode, route } from './maps.js'
 import { sendQueued, vapid } from './outbox.js'
+import { refuseLeaked } from './pwned.js'
 
 const extra = {
   geocode,
@@ -22,7 +23,7 @@ const routeOf = (request) => {
 const quietly = (what, p) => p.catch((e) => console.error(`${what}:`, e.message))
 
 export function createApp() {
-  const base = createApi(config)
+  const base = createApi(config, { checkPassword: refuseLeaked })
 
   return async function handle(request, info) {
     const name = routeOf(request)

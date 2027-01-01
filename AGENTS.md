@@ -9,7 +9,7 @@ Read README, SPRINTS, BACKLOG, CONTRIBUTING, RELEASES, SECURITY and `.github/wor
 ## Stack and layout
 
 - `web/` — React 19 + TypeScript + Vite single-page app; Leaflet maps; Capacitor for iOS/Android shells.
-- `web/server/` — the API. `api.js`, `data.js`, `db.js`, `node.js`, `password.js`, `reset-link.js` come from madmallard-auth-starter; keep Stopover's own code in `app.js`, `maps.js`, `outbox.js`. Known differences from the starter: `migrate.js` needs `CONVERT_SUPABASE_AUTH=yes` before converting, `mail.js` exports `sendMail`, and `db/convert-supabase.sql` also covers the `private` schema and column defaults.
+- `web/server/` — the API. `api.js`, `data.js`, `db.js`, `node.js`, `password.js`, `reset-link.js` come from madmallard-auth-starter; keep Stopover's own code in `app.js`, `maps.js`, `outbox.js`, `pwned.js`. Known differences from the starter: `migrate.js` needs `CONVERT_SUPABASE_AUTH=yes` before converting, `mail.js` exports `sendMail`, `createApi` takes a `checkPassword` hook (`pwned.js`), and `db/convert-supabase.sql` also covers the `private` schema and column defaults.
 - `web/db/migrations/` — Postgres schema, row-level security (RLS) and SQL functions, applied by the server on its first request. Live database: Supabase project `bjjfgdxwqzthdjeebbyf` (us-east-1), used as plain Postgres after the cutover in `docs/CUTOVER.md`.
 - Free map services (OpenStreetMap Nominatim/Photon/Overpass, OSRM) are called from the browser and `web/server/maps.js` — see README "Map services".
 

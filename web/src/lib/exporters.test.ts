@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placesToCsv, placesToGpx } from './exporters'
+import { placesToCsv, placesToGpx, tripToGpx } from './exporters'
 import type { Place } from './data'
 
 const p: Place = {
@@ -14,6 +14,15 @@ describe('placesToGpx', () => {
     expect(g).toContain('<wpt lat="36.0104" lon="-84.2696">')
     expect(g).toContain('<name>Rock &amp; Roll &lt;Museum&gt;</name>')
     expect(g).toContain('&quot;RV friendly&quot;')
+  })
+})
+
+describe('tripToGpx', () => {
+  it('writes the route in order, escaped', () => {
+    const g = tripToGpx('A & B', { name: 'Home', lat: 1, lng: 2 }, [{ ...p, approximate: true }], { name: 'Camp', lat: 3, lng: 4 })
+    expect(g).toContain('<name>A &amp; B</name>')
+    expect([...g.matchAll(/rtept lat="([\d.]+)"/g)].map((m) => m[1])).toEqual(['1', '36.0104', '3'])
+    expect(g).toContain('ok — (approximate location)</desc>')
   })
 })
 

@@ -1,12 +1,16 @@
 // End to end against a real database. Needs TEST_DATABASE_URL, a disposable one: it gets wiped.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { createInterface } from 'node:readline'
 import { after, test } from 'node:test'
 import bcrypt from 'bcryptjs'
 import pg from 'pg'
 import { createApp } from './app.js'
 import { closePool } from './db.js'
 import { isPushService } from './outbox.js'
+import { isLeaked } from './pwned.js'
 
 const URL_ = process.env.TEST_DATABASE_URL
 const skip = URL_ ? false : 'TEST_DATABASE_URL is not set'
@@ -100,7 +104,26 @@ test('new install: setup, lists, sharing, maps and alerts', { skip }, async () =
   assert.equal((await boss('rpc/admin_test_alert')).status, 200)
   assert.equal((await boss('db', { table: 'notifications', op: 'select' })).data[0].title, 'Test alert')
 
+  // Photos: people on the list see them, others don't
+  const pid = (await amy('db', { table: 'places', op: 'select' })).data[0].id
+  const jpg = Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(300_000, 7)]).toString('base64')
+  const photo = (await amy('rpc/add_place_photo', { p_place: pid, p_image: jpg })).data
+  assert.equal((await bob('rpc/place_photo', { p_id: photo })).data, jpg, 'a full-size photo fits in a request and comes back the same')
+  assert.equal((await boss('rpc/place_photo', { p_id: photo })).data, null)
+  assert.match((await boss('rpc/add_place_photo', { p_place: pid, p_image: jpg })).error.message, /your lists/)
+  assert.equal((await stranger('rpc/place_photo', { p_id: photo })).status, 403)
+  assert.equal((await amy('db', { table: 'place_photos', op: 'select' })).status, 404)
+
   // Password, then deleting the account
+  const leaked = 'password123', sha1 = createHash('sha1').update(leaked).digest('hex').toUpperCase()
+  let asked
+  provider = (url) => { asked = url; return new Response(`${'0'.repeat(35)}:0\r\n${sha1.slice(5)}:99\r\n`) }
+  assert.equal((await stranger('auth/signup', { email: 'new@example.com', password: leaked })).error.code, 'leaked_password')
+  assert.equal(asked, `https://api.pwnedpasswords.com/range/${sha1.slice(0, 5)}`, 'only 5 characters of the hash are sent')
+  assert.equal((await amy('auth/password', { current: PW, password: leaked })).error.code, 'leaked_password')
+  assert.equal(await isLeaked('something else'), false)
+  provider = () => { throw new Error('offline') }
+  assert.equal(await isLeaked(leaked), false, 'an unreachable service never blocks anyone')
   const phone = browser()
   await phone('auth/login', { email: 'amy@example.com', password: PW })
   assert.equal((await amy('auth/password', { current: 'wrong', password: 'another horse' })).status, 403)
@@ -140,6 +163,41 @@ test('the live database: waits for permission, then both people keep their accou
   assert.deepEqual((await wife('db', { table: 'places', op: 'select' })).data.map((p) => p.name), ['Kept'])
   assert.match((await sql("select password_hash h from app_auth.users limit 1"))[0].h, /^scrypt\$/, 'old hashes are upgraded at sign-in')
   delete process.env.CONVERT_SUPABASE_AUTH
+})
+
+test('email: confirmed people who want it, and admins', { skip }, async () => {
+  const sent = []
+  const smtp = createServer((s) => {
+    let data = null
+    s.write('220 test\r\n')
+    createInterface({ input: s }).on('line', (l) => {
+      if (data) { if (l === '.') { sent.push(data); data = null; s.write('250 ok\r\n') } else data.text += `${l}\n` }
+      else if (/^RCPT/i.test(l)) { s.to = /<(.+)>/.exec(l)[1]; s.write('250 ok\r\n') }
+      else if (/^DATA/i.test(l)) { data = { to: s.to, text: '' }; s.write('354 go\r\n') }
+      else if (/^QUIT/i.test(l)) s.end('221 bye\r\n')
+      else s.write('250 ok\r\n')
+    })
+  })
+  await new Promise((r) => { smtp.listen(0, '127.0.0.1', r) })
+  await wipe()
+  provider = () => new Response('', { status: 500 })
+  const boss = browser(), amy = browser()
+  await boss('auth/signup', { email: 'boss@example.com', password: PW, setup: true })
+  const a = (await amy('auth/signup', { email: 'amy@example.com', password: PW })).data.user.id
+  Object.assign(process.env, { SMTP_URL: `smtp://127.0.0.1:${smtp.address().port}?ignoreTLS=true`, MAIL_FROM: 'stopover@example.com', APP_URL: 'http://app.test' })
+  try {
+    const nudge = async () => { await sql('select private.notify($1, \'business_verified\', \'Listing news\', null, null)', [a]); await boss('rpc/admin_test_alert') }
+    await nudge()
+    assert.deepEqual(sent.map((m) => m.to), ['boss@example.com'], 'an unconfirmed address gets nothing')
+    await sql('update app_auth.users set email_confirmed_at = now()')
+    sent.length = 0
+    await nudge()
+    assert.deepEqual(sent.map((m) => m.to).sort(), ['amy@example.com', 'boss@example.com'])
+    assert.match(sent.find((m) => m.to.startsWith('amy')).text, /Subject: Listing news[^]*Email alerts[^]*http:\/\/app\.test\//)
+  } finally {
+    for (const k of ['SMTP_URL', 'MAIL_FROM', 'APP_URL']) delete process.env[k]
+    smtp.close()
+  }
 })
 
 test('push addresses', () => {

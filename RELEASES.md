@@ -13,6 +13,12 @@ Use Conventional Commit prefixes as hints, but decide the version by actual user
 
 ## Unreleased
 
+- **Photos on places:** open a place and tap *Add photos* (up to 6). Everyone on the list sees them. Location data is removed first.
+- **Trip planner:** show only some types of stops, move stops earlier or later, and download the trip as GPX for a GPS.
+- **Email alerts:** new messages, review replies and listing updates, each with its own switch under Account. Nothing is sent until `SMTP_URL` is set.
+- **Safer passwords:** new passwords known from other sites' data breaches are refused.
+- **Security:** `glob` 15.0.20 and the `semver` fix clear the open npm advisories. Build-time only.
+- **Migrations:** `20270101140000_photos.sql` and `20270101150000_email_alerts.sql`, applied by the server.
 - **Breaking: own sign-in and server.** Stopover no longer uses Supabase Auth, Edge Functions, Realtime, Vault or `pg_cron`. It needs a host that runs its server, plus any PostgreSQL 15+. Existing accounts keep their passwords and sign in once more. Do [docs/CUTOVER.md](docs/CUTOVER.md) before relying on this release: merging alone changes nothing live.
 - **New installs** ask the first visitor to create the admin account.
 - **Changing your email or password** now asks for your current password, and a password change signs out your other devices.
