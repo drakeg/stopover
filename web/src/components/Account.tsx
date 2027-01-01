@@ -9,7 +9,7 @@ import { LegalLinks } from './Legal'
 import { Moderation } from './Moderation'
 import { MyBusinessCard } from './Business'
 import { RvProfilesCard } from './RvProfiles'
-import { PushCard } from './Notifications'
+import { EmailAlertsCard, PushCard } from './Notifications'
 import type { List } from '../lib/lists'
 
 type Msg = { kind: 'ok' | 'error'; text: string } | null
@@ -40,6 +40,7 @@ export function Account({ user, profile, places, lists, activeListId, onSwitchLi
       )}
       <RvProfilesCard />
       <PushCard />
+      <EmailAlertsCard profile={profile} onProfile={onProfile} />
       <MyBusinessCard />
       <PrivacyCard profile={profile} onProfile={onProfile} />
       <ListsCard userId={user.id} lists={lists} activeId={activeListId} onSwitch={onSwitchList} onChanged={onListsChanged} />
