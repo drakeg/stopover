@@ -42,7 +42,8 @@ async function limit(key, max, seconds) {
 
 const publicUser = (u) => ({ id: u.id, email: u.email })
 
-export function createApi(config) {
+// checkPassword(password) may throw to refuse a new password (Stopover: server/pwned.js).
+export function createApi(config, { checkPassword = async () => {} } = {}) {
   const secure = (ctx) => ctx.url.protocol === 'https:'
   // __Host- cookies can't be set or overwritten by another subdomain.
   const cookieName = (ctx) => (secure(ctx) ? '__Host-session' : 'session')
@@ -103,6 +104,7 @@ export function createApi(config) {
       await limit(`signup:${ctx.ip}`, 20, HOUR)
       const meta = cleanMeta(b.meta)
       const setup = b.setup === true
+      await checkPassword(password)
       const hash = await hashPassword(password)
       // The person installing the app gets in right away; there may be no email set up yet.
       const confirmFirst = mailEnabled() && !setup
@@ -199,7 +201,9 @@ export function createApi(config) {
     // Signs out every device: whoever knew the old password loses access.
     async 'auth/reset'(ctx, b) {
       await limit(`token:${ctx.ip}`, 30, HOUR)
-      const hash = await hashPassword(cleanPassword(b.password))
+      const password = cleanPassword(b.password)
+      await checkPassword(password)
+      const hash = await hashPassword(password)
       return tx(async (c) => {
         const t = await useToken(c, b.token, ['reset'])
         const { rows: [u] } = await c.query('update app_auth.users set password_hash = $2, email_confirmed_at = coalesce(email_confirmed_at, now()) where id = $1 returning id, email', [t.user_id, hash])
@@ -215,6 +219,7 @@ export function createApi(config) {
       const next = cleanPassword(b.password)
       await limit(`recheck:${u.id}`, 10, 15 * MIN)
       if (!(await verifyPassword(String(b.current || '').slice(0, 200), u.password_hash))) throw new ApiError(403, 'wrong_password', 'Your current password isn\'t right.')
+      await checkPassword(next)
       const hash = await hashPassword(next)
       await tx(async (c) => {
         await c.query('update app_auth.users set password_hash = $2 where id = $1', [u.id, hash])
