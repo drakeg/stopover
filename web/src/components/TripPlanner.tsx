@@ -14,6 +14,8 @@ import { RouteNotes, RvPicker } from './RvProfiles'
 import { useRvProfiles } from '../lib/useRvProfiles'
 import { toVehicle } from '../lib/rv'
 import type { Summary } from '../lib/reviews'
+import { download, tripToGpx } from '../lib/exporters'
+import { filterStops, moveStop, orderStops, stopTypes } from '../lib/tripStops'
 
 const DETOURS = [5, 10, 25, 50, 100]
 
@@ -61,11 +63,19 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
   const [err, setErr] = useState<string | null>(null)
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
 
-  const stops = useMemo(
+  const [types, setTypes] = useState<Set<string>>(new Set())
+  const [order, setOrder] = useState<string[] | null>(null)
+
+  const found = useMemo(
     () => (route ? stopsAlongRoute(places, route.coords, detour) : []),
     [route, places, detour],
   )
-  const stopPoints = useMemo(() => stops.map((s) => ({ lat: s.place.lat, lng: s.place.lng })), [stops])
+  const ordered = useMemo(() => orderStops(found, order), [found, order])
+  const typeCounts = useMemo(() => stopTypes(found), [found])
+  // A picked type can vanish when the detour shrinks; it mustn't hide everything else.
+  const picked = useMemo(() => new Set(typeCounts.map((t) => t.type).filter((t) => types.has(t))), [typeCounts, types])
+  const stops = useMemo(() => filterStops(ordered, picked), [ordered, picked])
+  const stopPoints = useMemo(() => found.map((s) => ({ lat: s.place.lat, lng: s.place.lng })), [found])
   const chosen = stops.filter((s) => !skipped.has(s.place.id))
   const legsFor = (app: MapsApp) => start && end && route
     ? tripLinks(start, chosen.map((s) => ({ lat: s.place.lat, lng: s.place.lng, name: s.place.name })), end, app)
@@ -78,9 +88,24 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
       return next
     })
 
+  const toggleType = (t: string) =>
+    setTypes((prev) => {
+      const next = new Set(prev)
+      if (next.has(t)) next.delete(t)
+      else next.add(t)
+      return next
+    })
+
+  function exportGpx() {
+    if (!start || !end) return
+    const name = `${start.label.split(',')[0]} to ${end.label.split(',')[0]}`
+    const file = `${name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'trip'}.gpx`
+    download(file, tripToGpx(name, { ...start, name: start.label }, chosen.map((s) => s.place), { ...end, name: end.label }), 'application/gpx+xml')
+  }
+
   async function plan(s = start, e = end) {
     if (!s || !e) return
-    setBusy(true); setErr(null)
+    setBusy(true); setErr(null); setOrder(null)
     try { setRoute(await getRoute(s, e, rv.current ? toVehicle(rv.current) : null)) }
     catch (x) { setErr(x instanceof Error ? x.message : 'Routing failed'); setRoute(null) }
     finally { setBusy(false) }
@@ -163,11 +188,26 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
           </div>
           <RouteNotes route={route} rvName={rv.current?.name} />
           <MapView pins={pins} route={route.coords} height={360} />
-          <h3>{stops.length ? `${stops.length} of your places along the way` : 'None of your places are near this route'}</h3>
-          {!stops.length && <p className="muted">Try a wider detour distance, or add more places to your list.</p>}
-          {stops.length > 0 && <p className="muted small">Uncheck any you'll skip this time.</p>}
+          <h3>{found.length ? `${stops.length}${picked.size ? ` of ${found.length}` : ' of your'} places along the way` : 'None of your places are near this route'}</h3>
+          {typeCounts.length > 1 && (
+            <div className="chips" role="group" aria-label="Show only these types">
+              <button type="button" className={picked.size ? 'chip' : 'chip on'} aria-pressed={!picked.size} onClick={() => setTypes(new Set())}>All</button>
+              {typeCounts.map(({ type, count }) => (
+                <button key={type} type="button" className={picked.has(type) ? 'chip on' : 'chip'} aria-pressed={picked.has(type)} onClick={() => toggleType(type)}>
+                  {type} ({count})
+                </button>
+              ))}
+            </div>
+          )}
+          {!found.length && <p className="muted">Try a wider detour distance, or add more places to your list.</p>}
+          {stops.length > 0 && (
+            <p className="muted small">
+              Uncheck any you'll skip this time{stops.length > 1 ? ', or use the arrows to change the order' : ''}.
+              {order && <> <button className="btn link small" onClick={() => setOrder(null)}>Back to road order</button></>}
+            </p>
+          )}
           <ol className="stops">
-            {stops.map((s) => (
+            {stops.map((s, i) => (
               <li key={s.place.id} className={skipped.has(s.place.id) ? 'skipped' : ''}>
                 <label className="include" aria-label={`Include ${s.place.name}`}>
                   <input type="checkbox" checked={!skipped.has(s.place.id)} onChange={() => toggleStop(s.place.id)} />
@@ -183,6 +223,14 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
                   {s.place.notes && <div className="notes">{s.place.notes}</div>}
                 </div>
                 <a className="btn small" href={directionsUrl(s.place)} target="_blank" rel="noreferrer">{s.place.approximate ? 'Find' : 'Go'}</a>
+                {stops.length > 1 && (
+                  <div className="reorder">
+                    <button className="btn small" disabled={i === 0} aria-label={`Move ${s.place.name} earlier`}
+                      onClick={() => setOrder(moveStop(ordered, stops, s.place.id, -1))}>↑</button>
+                    <button className="btn small" disabled={i === stops.length - 1} aria-label={`Move ${s.place.name} later`}
+                      onClick={() => setOrder(moveStop(ordered, stops, s.place.id, 1))}>↓</button>
+                  </div>
+                )}
               </li>
             ))}
           </ol>
@@ -207,6 +255,7 @@ export function TripPlanner({ places, trips, onTripsChanged, defaultDetour = 25,
                 </div>
               )
             })}
+            <button className="btn wide" onClick={exportGpx}>Download for a GPS (GPX)</button>
             {chosen.some((s) => s.place.approximate) && (
               <p className="muted small">
                 Stops marked approximate are routed to where you saved them, not the place itself. Tap the stop's Find
