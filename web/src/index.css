@@ -293,3 +293,11 @@ a.btn { color: var(--green-2); }
 .for-business .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 700; color: var(--green); }
 .for-business .lede { font-size: 1.05rem; }
 .for-business .benefits, .for-business .steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+
+.photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.photos button { width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: var(--paper); cursor: pointer; display: grid; place-items: center; }
+.photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-full { width: 100%; max-height: 74dvh; object-fit: contain; border-radius: 10px; background: var(--paper); }
+.reorder { display: grid; gap: 4px; }
+.reorder .btn { padding: .2rem .55rem; }
